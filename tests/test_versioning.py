@@ -84,13 +84,17 @@ class VersioningTests(unittest.TestCase):
         expected = "https://github.com/shimon3/rapido/releases/download/v1.3.0/Rapido-Setup-1.3.0.exe"
         payload = {
             "tag_name": tag,
+            "draft": False,
+            "prerelease": False,
             "assets": [
                 {
                     "name": "Rapido-Setup-1.2.2.exe",
+                    "state": "uploaded", "size": 100,
                     "browser_download_url": "https://github.com/shimon3/rapido/releases/download/v1.3.0/Rapido-Setup-1.2.2.exe",
                 },
                 {
                     "name": "Rapido-Setup-1.3.0.exe",
+                    "state": "uploaded", "size": 100,
                     "browser_download_url": "https://example.invalid/Rapido-Setup-1.3.0.exe",
                 },
             ],
@@ -116,6 +120,7 @@ class VersioningTests(unittest.TestCase):
 
         payload["assets"].append({
             "name": "Rapido-Setup-1.3.0.exe",
+            "state": "uploaded", "size": 100,
             "browser_download_url": expected,
         })
         with patch.object(app.urllib.request, "urlopen", side_effect=response):

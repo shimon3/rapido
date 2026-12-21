@@ -279,3 +279,53 @@ without explicit owner approval.
 - No merge, release, tag, main modification, production signing, or
   owner-machine execution. Manual Windows/Chromium checks, trust model,
   final legal review and publication decisions remain separate gates.
+
+
+## 2026-12-21 — Stable update notification metadata hardening (attempt 1)
+
+- Verified draft PR #56 on the only authorized working branch
+  `fix/rapido-beta2-advisory-diagnostics`: pre-change head
+  `b697eb103011ab9df2fd693b6194c5ab621db24e`, unchanged protected base
+  `105dd961df203e52bbbf1b3e10f1cd16cee1316d`. Latest Windows PR run
+  `50762584337` succeeded: 444 passed, 6 skipped, 1 warning, 289 subtests;
+  15 disposable Authenticode tests + 39 subtests; 41/41 PyPI checks;
+  portable/installer, Native Messaging, graphical self-tests and Firefox
+  succeeded. Both frozen self-tests confirmed yt-dlp SQLite absent.
+  SQLite correction attempt 1 succeeded.
+- Known-good unsigned, unpublished reference retained: artifact
+  `17420764173`, expiration 2027-01-04 08:49:30 UTC; independently
+  verified hash `037d48d81cafa4e38042dc2841c661e139c496cd52e4fe354aa093e69ec53716`;
+  installer `3eaff6a9d083858d8eb78087ab78149e0e439d00ffdcefe4b2a362fc3ef3d47a`,
+  portable `3a1064de1621a9ab21fa35f70f6c0aa2f8a031bacf26d0203bb90d3793c66461`.
+  Full audit in PR #56 comment 7906824711; 362 portable files accounted
+  for, 58 actual embedded native hashes checked, all four distributable
+  hashes matched. No SQLite modules/native files in the recorded inventories.
+- Review found a precise defense-in-depth gap: the read-only update check
+  trusts GitHub's latest endpoint to exclude draft/prerelease releases but
+  does not explicitly validate those flags. The installer selection also
+  does not check asset upload state/positive integer size, allows URL
+  normalization, and accepts unbounded/noncanonical numeric tag text before
+  version comparison. This is not evidence of a compromised GitHub release
+  or an exploited flaw. GitHub official API:
+  https://docs.github.com/en/rest/releases/releases#get-the-latest-release.
+- Targeted change: require explicit false draft/prerelease booleans and
+  canonical ASCII final version components within the existing numeric
+  comparator's five-digit limit; require exact final API URL; use literal
+  official installer URL only for an uploaded, positive integer-size,
+  exactly named asset. Otherwise fall back to the official release page;
+  malformed/contradictory release metadata fails closed. No routes, privileges,
+  package pins, native trust policy, publication or signing gates relaxed.
+  The update path remains notification-only; no download/execution added.
+- Five focused independent standard-library regression tests passed (with
+  subcases), existing metadata regression passed, compileall passed.
+  Local tests executed only the exact extracted metadata function and mocks,
+  not the full Rapido application. Verified the actual stable v1.2.2 GitHub
+  response still points to its official setup file. Full Windows integration
+  coverage is delegated to CI.
+- Attempt 1 of 3 for this metadata-hardening task; inspect actual CI evidence
+  before another change. Preserve the previous exact artifact even if the
+  next build fails. No tag, release, merge, main/base change, production
+  signature, automatic installation or owner-PC execution. Issue #26 remains
+  open: neither this patch nor the green CI establishes the independently
+  protected managed Windows trust boundary. Manual Windows 10/11 and
+  reviewer/owner decisions are still required.
