@@ -65,13 +65,14 @@ SOURCE_NOTICES = {
         "folder": "pillow-13.0.0",
         "binary": True,
         "texts": {"NOTICE.md": None},
-        "files": {'PIL/_avif.cp313-win_amd64.pyd': '6c6e5d33db5ecd8a28252103c97ac7867d376371875b6baa609947d8e778022a',
-                  'PIL/_imaging.cp313-win_amd64.pyd': '832167d2ecd950dc2382a9866e346d5886262bc8790bbf24613f56ad19d52f82',
-                  'PIL/_imagingcms.cp313-win_amd64.pyd': '4ab7b14029ea0a6bdb7f94b069ad3399d53fd192aaeed7460fbabba61d065b76',
-                  'PIL/_imagingft.cp313-win_amd64.pyd': '91f0a8e145163803637620517bad32ad5cb551d8a4dc02c3309811af24dbcbcc',
-                  'PIL/_imagingmath.cp313-win_amd64.pyd': 'd1aafa904aa69eed5008d1ced3b20c049670cd521593d1f0a4ff2ef44f9371cb',
-                  'PIL/_imagingtk.cp313-win_amd64.pyd': 'a7af2e099caae412470919646d5d1cf36566fbed697c4cd44e926029dd2c4ccf',
-                  'PIL/_webp.cp313-win_amd64.pyd': '77ec2f34c0a33151c7b020dfc987163678e1e3428508117ca8cbc68dfb2af2b1'},
+        "files": {'PIL/_avif.cp314-win_amd64.pyd': '5a11e1e5a381572355e3ecbcf65ff5a9f4a9876f65c7264a530a3b4d08fbe9e6',
+                  'PIL/_imaging.cp314-win_amd64.pyd': '9ca27b1a45178437d9b57e0d3024ed535226f5150ff16fd2363d90171856f0d8',
+                  'PIL/_imagingcms.cp314-win_amd64.pyd': '358c2378268f96e283c590e45a4c8864df0f5400814f1b84e555336a15484ee3',
+                  'PIL/_imagingft.cp314-win_amd64.pyd': 'c999b975a2504bd79543167d9bf3b777041983296c49ab2b8b69328c2a002fe9',
+                  'PIL/_imagingmath.cp314-win_amd64.pyd': '6741c4567501c127f78b41814e4bb9f748f4883c9bba4e1d536bae91df239746',
+                  'PIL/_imagingmorph.cp314-win_amd64.pyd': '8a37f56a4eac2d1f8b34b6a62935b4701b7165b9a4237bc63a1cc01b802c224c',
+                  'PIL/_imagingtk.cp314-win_amd64.pyd': 'b4e95439db8008cdede934b11ae8984b48ebf658140cb243d48fe5751dd7b96e',
+                  'PIL/_webp.cp314-win_amd64.pyd': '0a52c832b08413721f0bb09b7bdd496ef7b10e5e22a27e64a756f7daa184b425'},
     },
     # Rust crates statically linked into the native module; texts are named by
     # their SHA-256 and indexed in crates.json.
@@ -80,7 +81,7 @@ SOURCE_NOTICES = {
         "binary": True,
         "texts": {"NOTICE.md": None, "crates.json": None},
         "text_dir": "texts",
-        "files": {'pydantic_core/_pydantic_core.cp313-win_amd64.pyd': '6c320aa8f5a182d815aeeef4332cd44a36cf1f3ca4a0653d33bc0079c4fb3f7c'},
+        "files": {'pydantic_core/_pydantic_core.cp314-win_amd64.pyd': '9d4534cf8f8bd35b7f5c2e5477c6e1082661b53a7e1930666246ab1375874ff4'},
     },
     # libffi compiled statically from cffi's bundled src/c/libffi_x86_x64.
     ("cffi", "2.1.1"): {
@@ -88,7 +89,7 @@ SOURCE_NOTICES = {
         "binary": True,
         "texts": {"NOTICE.md": None,
                   "LIBFFI-NOTICES.txt": "66c393b49ba03bc33586b2380894580c6d2536e0cc93f8f5c64428f6715a746b"},
-        "files": {'_cffi_backend.cp313-win_amd64.pyd': '21b7160d4a6da9590794fdb38718982060b5c92d56fb0e441fc8b62ee789be8d'},
+        "files": {'_cffi_backend.cp314-win_amd64.pyd': '9e99b2184c60f21a88cafc374386ded3559e8694ed7cf111f2869e066d303334'},
     },
     # Interop assemblies committed in the pywebview repository (not WebView2 SDK).
     ("pywebview", "6.2.1"): {
@@ -103,11 +104,14 @@ SOURCE_NOTICE_PACKAGES = {"pystray", "certifi", "pillow", "pydantic-core", "cffi
 
 # Notices of components compiled into the official Windows Python build that
 # its LICENSE.txt does not reproduce. Selected by interpreter version only.
-PYTHON_NOTICE_VERSION = "3.13.16"
-PYTHON_NOTICE_FOLDER = "cpython-3.13.16-windows"
+PYTHON_NOTICE_VERSION = "3.14.11"
+PYTHON_NOTICE_FOLDER = "cpython-3.14.11-windows"
 PYTHON_NOTICE_TEXTS = {"NOTICE.md": None,
-                       "license.rst": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc",
-                       "HACL-LICENSE.txt": "964361468338dbed9e90e896e2f6312140a0ad79ba503df884e0c7a2288b4087"}
+                       "license.rst": "8a7329b25131f64b2bea284155f0824876b1af9f4a2f970e6335751d97dfa6dd",
+                       "HACL-LICENSE.txt": "964361468338dbed9e90e896e2f6312140a0ad79ba503df884e0c7a2288b4087",
+                       "ZLIB-NG-LICENSE.md": "6c9f0d975b41afaa34d22f55bb8986ce69e5cb7ad327cb2b28820cd425edf5ee",
+                       "ZSTD-LICENSE.txt": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+                       "OPENSSL-LICENSE.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"}
 
 
 def _supplement_known_missing_text(dist, root, output, item):

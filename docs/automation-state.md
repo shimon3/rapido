@@ -178,3 +178,54 @@ without explicit owner approval.
   Prior diagnostic execution is not a failed version-correction attempt.
 - No merge, tag, release, or production signing authorized. Review the
   unpublished installer/portable artifact only if the complete CI succeeds.
+
+
+## 2026-12-21 — Runtime security refresh, correction attempt 1
+
+- Owner authorized the Python/OpenSSL modernization on
+  `fix/rapido-beta2-advisory-diagnostics` / draft PR #56, not the protected
+  beta branch or main. Pre-change head `c5f4552627a02e2a46fd5260a0614af69460ce7b`;
+  protected beta base `105dd961df203e52bbbf1b3e10f1cd16cee1316d`.
+- Previous Windows PR run `50755977732` succeeded (436 tests, 6 skipped,
+  272 subtests, 1 warning; 41/41 PyPI checks); OpenTelemetry correction
+  attempt 1 succeeded. Unpublished artifact `17419385475` independently
+  verified (archive SHA-256
+  `8d3083425bbf5b069e8459d71beb553d7337ec6c7b3866ffece16ea3df607053`).
+  Audit: https://github.com/shimon3/rapido/pull/56#issuecomment-7905904199.
+- Runtime upstream evidence: Python 3.13.18 is a source-only security update
+  (https://www.python.org/downloads/release/python-31318/); after the prior
+  candidate, OpenSSL 3.5.10 was released with fixes on 2026-12-01
+  (https://www.openssl-library.org/news/openssl-3.5-notes/index.html).
+  Chosen maintained official Windows x64 runtime Python 3.14.11
+  (https://www.python.org/downloads/release/python-31411/).
+  Upstream CPython tag v3.14.11 commit
+  `28de0e370c679378fe11ef1de8aecc6df1329e99`: PCbuild/get_externals.bat
+  and python.props pin OpenSSL 3.5.10 and SQLite 3.50.4.0; Modules/expat/expat.h
+  specifies Expat 2.11.0. The new fail-closed baseline requires exact Python,
+  OpenSSL, SQLite, Expat versions; no allowance for unknown TLS versions.
+- SQLite remains at upstream 3.50.4; documented SQLite advisories
+  (https://www.sqlite.org/cves.html) must be assessed separately before
+  distribution. No direct SQLite imports found in Rapido's top-level Python
+  sources during the review; transitive usage/exposure is not established.
+  A pinned native version is identity evidence, not a complete security verdict.
+- Independently downloaded and checked all 3 official CPython 3.14 Windows
+  amd64 wheels against the PyPI release-file SHA-256; their LICENSE texts
+  match the preceding portable candidate. No package version changes:
+  Pillow 13.0.0 (8 native hashes), CFFI 2.1.1 (1), Pydantic Core 2.50.1
+  (1). Collector checks exact raw binary hashes; unchanged crate/libffi/FTL
+  sources and evidence are retained. New CPython notices are copied from
+  upstream exact revisions and hash-checked; zlib-ng, zstd, OpenSSL texts
+  added. Previous CPython notices and dated inventories are preserved.
+- Local validation (isolated review workspace; no execution of candidate
+  Windows binaries): 6 runtime, 13 license and 2 workflow-policy tests
+  succeeded; the collector accepted the 10 real CPython 3.14 wheel module
+  hashes and 6 CPython notice files, and rejected a tampered native module.
+- Reconciled current license report, stale certifi reference, prior frozen
+  packaging/Pygments/setuptools observations, and README beta browser video
+  claims. The legal review and manual Windows/browser gates remain open.
+- New root-cause-specific attempt 1 of 3: submit this focused runtime update
+  once, then inspect the actual Windows PR workflow. Do not retry a failing
+  build blindly or relax the runtime/license/advisory checks. The exact
+  artifact will require independent review if the full workflow succeeds.
+- No tag, release, main update, merge, production signing, or owner-machine
+  execution authorized or performed.

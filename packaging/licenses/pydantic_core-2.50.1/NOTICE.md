@@ -1,14 +1,14 @@
 # pydantic_core 2.50.1 — Rust crates compiled into the native module
 
-`pydantic_core/_pydantic_core.cp313-win_amd64.pyd` is compiled from Rust and
+`pydantic_core/_pydantic_core.cp314-win_amd64.pyd` is compiled from Rust and
 statically links third-party crates. The package's own `LICENSE` (MIT) does not
 reproduce their licenses, so this folder adds them.
 
-- The shipped `.pyd` (SHA-256
-  `6c320aa8f5a182d815aeeef4332cd44a36cf1f3ca4a0653d33bc0079c4fb3f7c`) is
-  byte-identical to the one in the official wheel
-  https://files.pythonhosted.org/packages/2d/1f/323f78ddd9d9938aac420c1abb4e8ba799fc8bdab0acc67c0593b837c979/pydantic_core-2.50.1-cp313-cp313-win_amd64.whl
-  (SHA-256 `7816e98acc08119dc0f340ab167048ecc54126316330c1f0caf7c6756c88e28f`).
+- The candidate wheel’s `.pyd` (SHA-256
+  `9d4534cf8f8bd35b7f5c2e5477c6e1082661b53a7e1930666246ab1375874ff4`) is
+  checked against the official wheel before packaging
+  https://files.pythonhosted.org/packages/14/4c/350a2415209c43d670eb71d3c040f332c04a30583d39e311b05c7ac15762/pydantic_core-2.50.1-cp314-cp314-win_amd64.whl
+  (SHA-256 `d32f3acc081cc3923386d88f422cde8892335e95f034e0104bb4cf9310d9915f`).
 - Crate list: `Cargo.lock` of the official sdist
   https://files.pythonhosted.org/packages/a6/24/af4ec4be49fbc810f35b0bdcacc3d433b56bbfa469fd3bfd4ae116cd9bf1/pydantic_core-2.50.1.tar.gz
   (SHA-256 `e50d7b94baac6c7d09927fa5ca5800a0c7ee5015c7fcff65beb3a1931b5a6e09`,
@@ -30,3 +30,16 @@ Not established here: that the official wheel was built from exactly this
 lockfile (it is built by the upstream project), which crates are actually
 linked, or which option of a dual license applies. This file records evidence.
 It is not a legal opinion.
+
+## CPython 3.14 wheel review — 2026-12-21
+
+The official PyPI release-file SHA-256 above matched the downloaded wheel.
+Its LICENSE SHA-256 `fbe7f615f18d135c07000e5a86325db27f42c7729699ef166ac1f7a3f4586bf4` is identical to the corresponding
+license in the prior validated CPython 3.13 candidate. Package version and
+previous source review remain unchanged; the wheel was not independently
+rebuilt. Installed candidate modules must match the following raw hashes
+before the collector accepts their supplements:
+
+- `pydantic_core/_pydantic_core.cp314-win_amd64.pyd`: `9d4534cf8f8bd35b7f5c2e5477c6e1082661b53a7e1930666246ab1375874ff4`
+
+Actual frozen payload and binary provenance require independent review.

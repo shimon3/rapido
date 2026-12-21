@@ -13,7 +13,7 @@ un avis juridique. Le détail par composant est dans
 | --- | --- | --- | --- |
 | B1 | Textes de licence et notices de tous les composants livrés avec le programme | `collect_license_evidence.py` : le build échoue si une notice requise manque ou ne correspond pas | Respectée si le run du candidat est vert |
 | B2 | pystray (LGPLv3) : notice, textes GPL/LGPL, **source**, moyen de reconstruire avec une version modifiée | Source vérifiée par empreinte et livrée dans `third-party/source/pystray-0.19.5/`, `SOURCE.md`, code de Rapido public (MIT) au commit indiqué | Respectée si le run est vert. La source est livrée depuis le commit `ba5caac` |
-| B3 | certifi (MPL-2.0) : indiquer où obtenir la forme source, texte MPL complet | Forme source livrée dans `third-party/source/certifi-2026.7.22/`, plus `MPL-2.0.txt` | Respectée si le run est vert |
+| B3 | certifi (MPL-2.0) : indiquer où obtenir la forme source, texte MPL complet | Forme source livrée dans `third-party/source/certifi-2026.10.19/`, plus `MPL-2.0.txt` | Respectée si le run est vert |
 | B4 | Bootloader PyInstaller (GPL-2.0+ avec exception) | Le build échoue si le texte de l'exception n'est pas livré | Respectée si le run est vert |
 | B5 | Pas de composant non prévu (FFmpeg, Deno, outils de test, clé privée) | `payload.json`, pytest interdit, audit des clés privées | À relire dans `payload.json` du candidat avant envoi |
 | B6 | Code source exact disponible pour les testeurs | Dépôt public, commit candidat communiqué dans le message d'envoi | Le propriétaire doit **ne pas supprimer** la branche ni le commit |
@@ -30,8 +30,8 @@ un avis juridique. Le détail par composant est dans
 
 ## Conclusion
 
-**Aucune licence ne bloque une bêta privée**, à deux conditions : le run CI du
-candidat est vert (les contrôles B1–B4 en dépendent), et `payload.json` est
-relu (B5). Les questions ouvertes ne changent pas cette conclusion pour 2 à 5
-testeurs, mais elles doivent avoir une réponse écrite avant une version
-publique.
+Un run CI vert et la relecture du `payload.json` du candidat exact sont
+nécessaires, mais ne constituent pas un avis de conformité juridique.
+La distribution externe, même privée, reste conditionnée à la résolution
+des questions applicables et à la validation du propriétaire. Les composants
+natifs et leurs notices doivent être revérifiés après la migration Python.

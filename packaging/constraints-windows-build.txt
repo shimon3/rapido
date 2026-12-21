@@ -1,4 +1,5 @@
-# Reviewed Windows Python 3.13.16 build environment from CI #187.
+# Reviewed package-version pins from Windows CI #187; Python 3.14.11 migration.
+# All exact versions must be reverified by the new Windows candidate CI.
 # Versions only: not a hash lock or an exhaustive native/security/license verdict.
 # Later Selenium/browser-smoke dependencies are outside this inventory.
 altgraph==0.17.5
