@@ -145,3 +145,36 @@ without explicit owner approval.
   exceed three failed correction attempts for the same confirmed root cause.
 - Work remains on the existing dedicated automation branch and PR #38;
   no main change, tag, release, production signing or owner-machine execution.
+
+
+## 2026-12-21 — Confirmed OpenTelemetry API blocker and correction attempt 1
+
+- Owner authorized `fix/rapido-beta2-advisory-diagnostics` and draft PR #56
+  targeting the protected beta automation branch. Direct beta branch updates
+  remain forbidden by its active PR/status-check ruleset.
+- Verified PR head before this change:
+  `6b15e3916bd79b21a19f09be7f4f882679302909`.
+- Diagnostic Windows run `50755219206` confirmed 436 passed, 6 skipped,
+  1 warning, and 272 subtests passed. Build and license collection succeeded.
+  The advisory gate verified 41/41 responses and named exactly one blocker:
+  `opentelemetry-api==1.45.1: GHSA-mf5v-w3w3-f6cg`.
+- GitHub-reviewed advisory: https://github.com/advisories/GHSA-mf5v-w3w3-f6cg
+  (CVE-2026-126360; first patched version 1.45.2).
+- Official upstream release:
+  https://github.com/open-telemetry/opentelemetry-python/releases/tag/v1.45.2
+  and registry release: https://pypi.org/project/opentelemetry-api/1.45.2/.
+  Both upstream pyproject versions declare Apache-2.0, Python >=3.10 and
+  `typing-extensions >=4.5.0`; the latter is already pinned at 4.16.0.
+  Version 1.45.2 is the minimum documented fix; CI must independently verify
+  the current PyPI advisory and withdrawal status. The public JSON endpoint
+  could not be retrieved from the review environment; no assertion that the
+  new version is free of all advisories is made.
+- Targeted correction: only the `opentelemetry-api` pin changes from 1.45.1
+  to 1.45.2. Confirmed 41 reviewed package names still match the historical
+  inventory, which is not modified. No other Dependabot #55 changes,
+  licensing identity exceptions, or security gate modifications.
+- Root-cause-specific correction counter: attempt 1 of 3 submitted; Windows
+  PR workflow must establish the actual outcome before a subsequent attempt.
+  Prior diagnostic execution is not a failed version-correction attempt.
+- No merge, tag, release, or production signing authorized. Review the
+  unpublished installer/portable artifact only if the complete CI succeeds.
