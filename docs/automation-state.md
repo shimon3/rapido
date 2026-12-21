@@ -386,3 +386,22 @@ without explicit owner approval.
 - Correction attempt 2 of 3 for the validator; inspect next runner result.
   The earlier validated unsigned candidate remains unchanged and retained.
   Nothing installed or executed on owner PC; no publication/signing/merge.
+
+
+## 2026-12-21 — Validator fixture harness exit status (submission 3)
+
+- Verified head `26600cf232a385b0030199bbb05a0f99fde0099c`; protected base
+  unchanged. Run `50773436617` logs explicitly show all 11 validator
+  regressions PASS and "Validator regression tests: 11 passed". Both JSON
+  and HTML reports were generated and checked; alias correction succeeded.
+  The workflow nonetheless reported process exit 1 after the last test
+  (portable tampering correctly rejected with exit 1). Confirmed cause:
+  the PowerShell CI wrapper propagated the last native child exit code.
+- Explicit exit 0 only after all assertions and test-fixture cleanup succeed;
+  thrown assertion/cleanup errors still fail. This is a separate harness
+  cause, not a change to the validator's fail-closed rejection or signing
+  logic. Local 7 policy tests passed again. Third submission overall; first
+  correction for this particular stale exit code, previous alias fixed.
+- Await exact CI result, including existing disposable-signer verification
+  and real unsigned build report. Retain prior known-good artifact. No
+  deployment, merge, tag, publish, production signing or owner execution.

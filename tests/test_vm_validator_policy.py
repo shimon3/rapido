@@ -37,6 +37,9 @@ class VMValidatorPolicyTests(unittest.TestCase):
     def test_ci_report_is_separate_and_unpublishable(self):
         build, release = WORKFLOW.split("\n  release:\n", 1)
         self.assertIn("Read-only VM validator regression fixtures", build)
+        harness = (ROOT / "scripts/test_rapido_validator.ps1").read_text()
+        self.assertTrue(harness.rstrip().endswith("exit 0"))
+        self.assertIn("throw $reason", harness)
         self.assertIn("UNPUBLISHED-Rapido-VM-preflight-", build)
         self.assertIn("Expected signer verification pending (3)", build)
         self.assertNotIn("VM-preflight", release)

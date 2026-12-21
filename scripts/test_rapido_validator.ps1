@@ -78,3 +78,6 @@ try {
 } finally {
   Remove-Item -LiteralPath $work -Recurse -Force
 }
+# The last child was deliberately rejected. Only after every assertion and
+# fixture cleanup succeeded, return the test harness's own success status.
+exit 0
