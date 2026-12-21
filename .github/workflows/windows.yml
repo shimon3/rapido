@@ -82,6 +82,11 @@ jobs:
         shell: powershell
         run: .\scripts\test_windows_signature.ps1
 
+      - name: Read-only VM validator regression fixtures
+        timeout-minutes: 4
+        shell: powershell
+        run: .\scripts\test_rapido_validator.ps1
+
       - name: Regression tests (security + engine)
         env:
           RAPIDO_DATA: ${{ runner.temp }}\rapido-tests
@@ -381,6 +386,33 @@ jobs:
           $lines | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
           '```' | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
           $lines | ForEach-Object { Write-Host $_ }
+
+      - name: Verify VM report generation on the actual unsigned candidate
+        timeout-minutes: 3
+        shell: powershell
+        run: |
+          $version = "${{ steps.ver.outputs.version }}"
+          $candidate = (Get-Item -LiteralPath dist).FullName
+          $setupHash = (Get-FileHash -LiteralPath (Join-Path $candidate "Rapido-Setup-$version.exe")).Hash
+          $portableHash = (Get-FileHash -LiteralPath (Join-Path $candidate "Rapido-$version-portable.zip")).Hash
+          $out = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'rapido-vm-preflight')
+          # Same-run hashes here exercise the report path, not independent download trust.
+          & powershell.exe -NoProfile -NonInteractive -File .\scripts\Test-Rapido.ps1 -CandidateDir $candidate -Version $version `
+            -ExpectedSetupSha256 $setupHash -ExpectedPortableSha256 $portableHash -OutputDir $out.FullName -AuthorizedTestMachine
+          if ($LASTEXITCODE -ne 3) { throw "Expected signer verification pending (3), got $LASTEXITCODE" }
+          $run = Get-ChildItem -LiteralPath $out.FullName -Directory | Select-Object -First 1
+          $report = Get-Content -LiteralPath (Join-Path $run.FullName 'report.json') -Raw | ConvertFrom-Json
+          if ($report.result -ne 'SIGNER_VERIFICATION_PENDING' -or $report.release_eligible -ne $false -or $report.candidate_executed_by_validator -ne $false -or $report.installer_signature_observation -ne 'NotSigned' -or @($report.candidate_files | Where-Object { -not $_.matches }).Count -ne 0) { throw 'Unexpected candidate report' }
+          if (-not (Test-Path -LiteralPath (Join-Path $run.FullName 'report.html') -PathType Leaf)) { throw 'Missing HTML report' }
+          exit 0
+
+      - name: Upload CI-only VM preflight reports
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: UNPUBLISHED-Rapido-VM-preflight-${{ steps.ver.outputs.version }}
+          path: ${{ runner.temp }}/rapido-vm-preflight/
+          if-no-files-found: error
+          retention-days: 14
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:

@@ -329,3 +329,43 @@ without explicit owner approval.
   open: neither this patch nor the green CI establishes the independently
   protected managed Windows trust boundary. Manual Windows 10/11 and
   reviewer/owner decisions are still required.
+
+## 2026-12-21 — Owner-authorized read-only VM validator (attempt 1)
+
+- Authorized only on `fix/rapido-beta2-advisory-diagnostics` / PR #56.
+  Checked pre-change head `99fedaeffcdfb3e73521789e9faede881c408bee`,
+  protected base `105dd961df203e52bbbf1b3e10f1cd16cee1316d`, and latest
+  exact-head Windows run `50769334311` (success: 449 tests, 6 skipped,
+  1 warning, 326 subtests; 15 Authenticode fixtures, 39 subtests;
+  41/41 PyPI checks). Stable metadata hardening attempt 1 succeeded.
+- Previous known-good unsigned/nonpublishing artifact `17424372890` expires
+  2027-01-04 09:29:13 UTC. Independently checked actual archive SHA-256
+  `fa4af281b693c0915e8fb35b0aefa72dd20c7f79ad2dab468d7673d4eeaaf86c`,
+  installer `010bd0cf68b02b5a48e4bdf123e5d89d8eb099485f9c20b5adf862b82b54cd76`,
+  portable `e8220e8a0b91cd274b29ae6aa1a4c58e9cb262ae5c987b328c64c76d87b06297`;
+  see PR #56 comment 7907697997. Retain previous artifact while testing
+  this tools-only change. No application code/dependency changes requested.
+- Add `scripts/Test-Rapido.ps1` and local fixed-drive/reparse guards,
+  before/after evidence collection, standalone HTML plus structured JSON.
+  Require authorization and externally obtained exact installer/ZIP hashes
+  before observing signatures or collecting Windows evidence. Reuse existing
+  signed verifier only with independent approved manifest and signer pin;
+  never record approval, execute candidate, install, publish, sign, or
+  change execution policy. All 20 manual cases remain NOT_TESTED and
+  release_eligible=false even for signed preflight success. File mismatch
+  blocks further collection; exit 3 means publisher verification pending.
+  Collector declines unsafe/nonlocal registry-controlled paths and reports
+  observations rather than treating allowed paths as attestation.
+- Local seven standard-library policy tests passed, including original
+  release predicate and SQLite guard; YAML parsed and unchanged publication
+  hard gate checked. Local environment is Linux without PowerShell; no
+  assertion of successful Windows execution yet. CI will exercise matching,
+  wrong hash, ambiguity, phase/isolation, unsafe paths and tampered ZIP fixtures;
+  existing signing rehearsal also tests the wrapper using only its temporary
+  approved/test-signed copy. Actual unsigned build generates separate report
+  artifact; same-run hashes there are integration, not independent trust.
+- Attempt 1 of 3 for this new validator. Review actual Windows results
+  before another corrective push; never weaken the preflight or security
+  gates to obtain a passing result. No main/base update, merge, tag, release,
+  purchases, production signing or owner-PC execution. Actual Windows 10/11
+  matrix, Chrome/Edge, issue #26, legal review and publication remain open.

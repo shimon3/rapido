@@ -1,6 +1,6 @@
 # Read-only evidence for docs/windows-validation-matrix.md. Run it only on an
-# authorized Windows 10/11 test machine. It changes nothing: no install, no
-# registry write, no network access, and no reading of user files or secrets.
+# authorized Windows 10/11 test machine. It does not install or write registry keys, and writes only its report.
+# Authenticode may use Windows trust services. No network paths or user files are requested.
 [CmdletBinding()]
 param(
   [Parameter(Mandatory = $true)] [ValidateSet('before', 'after')] [string]$Phase,
@@ -14,8 +14,15 @@ if (-not $AuthorizedTestMachine) {
   throw 'Pass -AuthorizedTestMachine to confirm this is an approved Windows 10/11 test machine.'
 }
 
+Import-Module (Join-Path $PSScriptRoot 'RapidoValidationPaths.psm1') -Force
+
+function Get-SafeEvidenceFile([string]$path) {
+  if (-not $path) { return $null }
+  try { return Get-RapidoLocalItem -Path $path -Kind File } catch { return $null }
+}
 function Get-FileVersionOrNull([string]$path) {
-  if ($path -and (Test-Path -LiteralPath $path -PathType Leaf)) { return (Get-Item -LiteralPath $path).VersionInfo.ProductVersion }
+  $item = Get-SafeEvidenceFile $path
+  if ($item) { return $item.VersionInfo.ProductVersion }
   return $null
 }
 
@@ -42,7 +49,7 @@ foreach ($key in @('HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F30
 $install = Join-Path $env:LOCALAPPDATA 'Programs\Rapido'
 $binaries = foreach ($name in 'Rapido.exe', 'RapidoNativeHost.exe', 'unins000.exe') {
   $path = Join-Path $install $name
-  if (Test-Path -LiteralPath $path -PathType Leaf) {
+  if (Get-SafeEvidenceFile $path) {
     $sig = Get-AuthenticodeSignature -LiteralPath $path
     $pin = $null
     if ($sig.SignerCertificate) {
@@ -69,12 +76,16 @@ $registrations = foreach ($browser in @(
   if (Test-Path -LiteralPath $browser.key) {
     Get-ChildItem -LiteralPath $browser.key | Where-Object { $_.PSChildName -match 'rapido' } | ForEach-Object {
       $manifest = $_.GetValue('')
+      # A registry value is untrusted: never read an arbitrary path, remote share or reparse point.
+      $safeManifest = if ($manifest -and $manifest -match '\\rapido-native-(chrome|edge|firefox)\.json$') { Get-SafeEvidenceFile $manifest }
+      if ($safeManifest -and $safeManifest.Length -gt 1MB) { $safeManifest = $null }
       [pscustomobject]@{
         browser = $browser.name
         host = $_.PSChildName
         manifest = $manifest
-        manifest_exists = [bool]($manifest -and (Test-Path -LiteralPath $manifest -PathType Leaf))
-        manifest_sha256 = if ($manifest -and (Test-Path -LiteralPath $manifest -PathType Leaf)) { (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant() } else { $null }
+        manifest_exists = [bool]$safeManifest
+        manifest_observation = if ($safeManifest) { 'local-file-read' } else { 'missing-or-unsafe-not-read' }
+        manifest_sha256 = if ($safeManifest) { (Get-FileHash -LiteralPath $safeManifest.FullName -Algorithm SHA256).Hash.ToLowerInvariant() } else { $null }
       }
     }
   }
@@ -102,7 +113,7 @@ $report = [ordered]@{
     explorer_setting = Get-ValueOrNull 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer' 'SmartScreenEnabled'
     policy_enable = Get-ValueOrNull 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' 'EnableSmartScreen'
   }
-  rapido_installed = Test-Path -LiteralPath (Join-Path $install 'Rapido.exe')
+  rapido_installed = [bool](Get-SafeEvidenceFile (Join-Path $install 'Rapido.exe'))
   rapido_binaries = @($binaries)
   native_host_registrations = @($registrations)
   user_data_folder_present = Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.rapido')
