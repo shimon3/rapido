@@ -137,15 +137,15 @@ $report=[ordered]@{
   signed_verification=$signatureEvidence; manual_scenarios=@($manual)
 }
 $report | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $runDir 'report.json') -Encoding UTF8
-function H($value) { [System.Net.WebUtility]::HtmlEncode([string]$value) }
+function ConvertTo-RapidoHtmlText($value) { [System.Net.WebUtility]::HtmlEncode([string]$value) }
 $rows=@(foreach ($c in $report.checks) {
-  '<tr><td>{0}</td><td>{1}</td><td>{2}</td></tr>' -f (H $c.id),(H $c.status),(H $c.detail)
+  '<tr><td>{0}</td><td>{1}</td><td>{2}</td></tr>' -f (ConvertTo-RapidoHtmlText $c.id),(ConvertTo-RapidoHtmlText $c.status),(ConvertTo-RapidoHtmlText $c.detail)
 })
 $hashRows=@(foreach ($f in $files) {
-  '<tr><td>{0}</td><td>{1}</td><td><code>{2}</code></td><td><code>{3}</code></td></tr>' -f (H $f.name),(H $f.matches),(H $f.sha256),(H $f.expected_sha256)
+  '<tr><td>{0}</td><td>{1}</td><td><code>{2}</code></td><td><code>{3}</code></td></tr>' -f (ConvertTo-RapidoHtmlText $f.name),(ConvertTo-RapidoHtmlText $f.matches),(ConvertTo-RapidoHtmlText $f.sha256),(ConvertTo-RapidoHtmlText $f.expected_sha256)
 })
 $manualRows=@(foreach ($m in $manual) {
-  '<tr><td>{0}</td><td>{1}</td><td>{2}</td></tr>' -f (H $m.id),(H $m.scenario),(H $m.status)
+  '<tr><td>{0}</td><td>{1}</td><td>{2}</td></tr>' -f (ConvertTo-RapidoHtmlText $m.id),(ConvertTo-RapidoHtmlText $m.scenario),(ConvertTo-RapidoHtmlText $m.status)
 })
 $environmentJson=if ($environment) { $environment | ConvertTo-Json -Depth 12 } else { 'Not collected.' }
 $body=@"
@@ -154,12 +154,12 @@ $body=@"
 <title>Rapido VM validation report</title>
 <style>body{font:16px system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#17212c} table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{text-align:left;border:1px solid #cbd5e1;padding:.55rem;vertical-align:top}th{background:#eef2f7}code,pre{overflow-wrap:anywhere;white-space:pre-wrap}aside{background:#fff3cd;padding:1rem;border-left:4px solid #a86400}</style>
 <h1>Rapido VM validation</h1>
-<p>Version: $(H $Version) | Phase: $(H $Phase) | UTC: $(H $report.generated_utc)</p>
-<aside><strong>$(H $result)</strong> (exit $(H $code)). Publication is not authorized. Candidate was not executed by this tool.</aside>
+<p>Version: $(ConvertTo-RapidoHtmlText $Version) | Phase: $(ConvertTo-RapidoHtmlText $Phase) | UTC: $(ConvertTo-RapidoHtmlText $report.generated_utc)</p>
+<aside><strong>$(ConvertTo-RapidoHtmlText $result)</strong> (exit $(ConvertTo-RapidoHtmlText $code)). Publication is not authorized. Candidate was not executed by this tool.</aside>
 <h2>Automated checks</h2><table><thead><tr><th>Check</th><th>Status</th><th>Evidence</th></tr></thead><tbody>$($rows -join "`n")</tbody></table>
 <h2>Independent SHA-256 comparison</h2><table><thead><tr><th>File</th><th>Match</th><th>Observed</th><th>Expected</th></tr></thead><tbody>$($hashRows -join "`n")</tbody></table>
-<p>Installer Authenticode observation: $(H $signature). This is not runtime integrity attestation.</p>
-<h2>Environment observations</h2><pre>$(H $environmentJson)</pre>
+<p>Installer Authenticode observation: $(ConvertTo-RapidoHtmlText $signature). This is not runtime integrity attestation.</p>
+<h2>Environment observations</h2><pre>$(ConvertTo-RapidoHtmlText $environmentJson)</pre>
 <h2>Manual matrix: not executed by this tool</h2><table><thead><tr><th>#</th><th>Scenario</th><th>Status</th></tr></thead><tbody>$($manualRows -join "`n")</tbody></table>
 <p>See report.json and docs/windows-validation-matrix.md. Review local paths before sharing reports.</p>
 </html>

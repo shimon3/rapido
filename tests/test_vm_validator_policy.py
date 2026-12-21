@@ -27,7 +27,8 @@ class VMValidatorPolicyTests(unittest.TestCase):
  
     def test_reports_are_local_and_html_escaped(self):
         self.assertIn("[System.Net.WebUtility]::HtmlEncode", VALIDATOR)
-        self.assertIn("$(H $environmentJson)", VALIDATOR)
+        self.assertNotIn("function H(", VALIDATOR)  # h is a PowerShell alias for Get-History
+        self.assertIn("$(ConvertTo-RapidoHtmlText $environmentJson)", VALIDATOR)
         self.assertIn("'report.html'", VALIDATOR)
         self.assertIn("'report.json'", VALIDATOR)
         self.assertNotIn("http://", VALIDATOR)

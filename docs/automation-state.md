@@ -369,3 +369,20 @@ without explicit owner approval.
   gates to obtain a passing result. No main/base update, merge, tag, release,
   purchases, production signing or owner-PC execution. Actual Windows 10/11
   matrix, Chrome/Edge, issue #26, legal review and publication remain open.
+
+
+## 2026-12-21 — Validator HTML alias collision, correction 2 of 3
+
+- Pre-change head `307c36e3cdce487958b1668352c5d9d44c112c17` on authorized
+  PR #56; protected base unchanged. Windows run `50773122165` failed at
+  `Read-only VM validator regression fixtures` after the initial candidate
+  hashes, environment evidence collection and previous Authenticode fixtures
+  succeeded. Exact error: Cannot bind parameter Id; cannot convert value
+  "candidate-files" to System.Int64. This is the PowerShell built-in alias
+  `h` (Get-History) taking precedence over our short HTML helper function H.
+- Rename the helper uniquely to ConvertTo-RapidoHtmlText at every call and
+  preserve HtmlEncode. Add static guard against reintroducing H. All seven
+  local policy tests passed again. No other security or workflow change.
+- Correction attempt 2 of 3 for the validator; inspect next runner result.
+  The earlier validated unsigned candidate remains unchanged and retained.
+  Nothing installed or executed on owner PC; no publication/signing/merge.
