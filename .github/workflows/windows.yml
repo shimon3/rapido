@@ -122,12 +122,15 @@ jobs:
           --hidden-import pystray._win32
           --hidden-import ytworker
           --exclude-module pytest --exclude-module _pytest
+          --exclude-module sqlite3 --exclude-module _sqlite3
           desktop.py
 
       - name: Build native messaging host (console)
         run: >
           pyinstaller --noconfirm --clean --onefile --console
-          --name RapidoNativeHost native_host.py
+          --name RapidoNativeHost
+          --exclude-module sqlite3 --exclude-module _sqlite3
+          native_host.py
 
       - name: Build Edge and Firefox development extension folders
         run: |
@@ -150,7 +153,11 @@ jobs:
         run: python scripts/check_dependency_advisories.py --inventory dist/Rapido/third-party/inventory.json --constraints packaging/constraints-windows-build.txt --output dist/Rapido/third-party/advisories.json
 
       - name: Inspect bundled modules and native library evidence
-        run: python scripts/collect_payload_evidence.py --bundle dist/Rapido --forbid-module pytest --forbid-module _pytest
+        run: >
+          python scripts/collect_payload_evidence.py --bundle dist/Rapido
+          --forbid-module pytest --forbid-module _pytest
+          --forbid-module sqlite3 --forbid-module _sqlite3
+          --forbid-native sqlite3 --forbid-native _sqlite3 --forbid-native libsqlite3
 
       - name: Self-test (real window, engine, yt-dlp)
         timeout-minutes: 4

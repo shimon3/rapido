@@ -23,6 +23,18 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn("actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093", release)
         self.assertNotIn("steps.ver.outputs", release)
 
+    def test_sqlite_exclusions_and_post_build_guard(self):
+        source = WORKFLOW.read_text()
+        desktop = source.split('name: Build Rapido.exe (PyInstaller)', 1)[1].split('      - name:', 1)[0]
+        host = source.split('name: Build native messaging host (console)', 1)[1].split('      - name:', 1)[0]
+        guard = source.split('name: Inspect bundled modules and native library evidence', 1)[1].split('      - name:', 1)[0]
+        for build in (desktop, host):
+            self.assertIn('--exclude-module sqlite3 --exclude-module _sqlite3', build)
+        self.assertIn('--forbid-module pytest --forbid-module _pytest', guard)
+        self.assertIn('--forbid-module sqlite3 --forbid-module _sqlite3', guard)
+        self.assertIn('--forbid-native sqlite3 --forbid-native _sqlite3 --forbid-native libsqlite3', guard)
+        self.assertIn('echo "publishable=false"', source)
+
     @unittest.skipUnless(shutil.which("bash"), "Workflow predicate uses bash")
     def test_actual_release_request_predicate_rejects_nonpublishing_events(self):
         source = WORKFLOW.read_text()

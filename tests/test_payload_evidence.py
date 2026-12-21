@@ -8,7 +8,8 @@ from types import SimpleNamespace
 import unittest
 import zipfile
 
-from scripts.collect_payload_evidence import collect, module_name, safe_relative, reject_forbidden_modules
+from scripts.collect_payload_evidence import (collect, module_name, safe_relative,
+                                              reject_forbidden_modules, reject_forbidden_native)
 from tests.test_license_evidence import Distribution
 
 
@@ -34,6 +35,42 @@ class PayloadEvidenceTests(unittest.TestCase):
         for name in ('pytest', '_pytest', '_pytest.outcomes', 'pytest.internal'):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'Forbidden build/test'):
                 reject_forbidden_modules(report([name]), ['pytest', '_pytest'])
+
+    def test_sqlite_module_guard(self):
+        reject_forbidden_modules({'archives': [{'modules': [{'name': 'sqlite3_helper'}]}]},
+                                 ['sqlite3', '_sqlite3'])
+        for name in ('sqlite3', 'sqlite3.dbapi2', '_sqlite3'):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'Forbidden build/test'):
+                reject_forbidden_modules({'archives': [{'modules': [{'name': name}]}]},
+                                         ['sqlite3', '_sqlite3'])
+
+    def test_native_guard_covers_disk_embedded_case_and_abi_suffixes(self):
+        roots = ['sqlite3', '_sqlite3', 'libsqlite3']
+        good = {'files': [{'path': '_internal/sqlite3_helper.dll'}],
+                'archives': [{'embedded_native': [{'path': 'other.dll'}]}]}
+        reject_forbidden_native(good, roots)
+        for name in ('_internal/sqlite3.dll', 'vendor/SQLITE3.DLL',
+                     '_internal/_sqlite3.cp314-win_amd64.pyd', 'vendor/libsqlite3.so'):
+            for embedded in (False, True):
+                report = {'files': [], 'archives': [{'embedded_native': []}]}
+                target = report['archives'][0]['embedded_native'] if embedded else report['files']
+                target.append({'path': name})
+                with self.subTest(name=name, embedded=embedded), self.assertRaisesRegex(
+                        ValueError, 'Forbidden native payload files'):
+                    reject_forbidden_native(report, roots)
+
+    def test_native_file_embedded_as_data_is_checked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bundle, dist = self.fixture(Path(directory))
+            class DataDll(Archive):
+                def __init__(self, path):
+                    super().__init__(path)
+                    self.toc['vendor/sqlite3.dll'] = (0, 0, 3, 0, 'x')
+                def extract(self, name):
+                    return b'DLL' if name == 'vendor/sqlite3.dll' else super().extract(name)
+            report = collect(bundle, distributions=[dist], archive_factory=DataDll)
+            with self.assertRaisesRegex(ValueError, 'Forbidden native payload files'):
+                reject_forbidden_native(report, ['sqlite3'])
 
     def fixture(self, root):
         bundle = root / 'bundle'

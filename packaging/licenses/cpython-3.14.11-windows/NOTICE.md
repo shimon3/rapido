@@ -36,6 +36,9 @@ These source texts are tied to the exact reviewed interpreter version and
 individually hash-checked. The runtime gate separately checks observed Python,
 OpenSSL, SQLite and Expat versions. This is not proof of every binary's build
 provenance, exhaustive CVE coverage, or legal compliance. SQLite remains
-3.50.4.0 upstream; review its current advisory status before distribution.
+3.50.4.0 upstream in the build interpreter. New Rapido packaging policy
+excludes its Python modules and standalone/embedded native files; the source
+notice is retained because it describes the upstream Windows build. Verify the
+actual new frozen payload independently after CI.
 The Microsoft redistribution terms, actual bundled native/version inventory
 and final signed artifact remain review items.

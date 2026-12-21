@@ -229,3 +229,53 @@ without explicit owner approval.
   artifact will require independent review if the full workflow succeeds.
 - No tag, release, main update, merge, production signing, or owner-machine
   execution authorized or performed.
+
+
+## 2026-12-21 — Exclude optional SQLite from the distributed beta, attempt 1
+
+- Owner authorized the SQLite packaging review/fix on draft PR #56
+  `fix/rapido-beta2-advisory-diagnostics`. Verified pre-change head
+  `669b3e9651b7caa1ec9bee674b22b190abad61d7`, unchanged protected base
+  `105dd961df203e52bbbf1b3e10f1cd16cee1316d`.
+- Runtime refresh attempt 1 completed successfully in run `50759996455`:
+  439 passed, 6 skipped, 2 warnings, 277 subtests; 15 Authenticode fixtures,
+  39 subtests; 41/41 PyPI advisory checks; all packaging, native messaging,
+  graphical self-tests, install/uninstall, installed/portable coexistence,
+  Firefox and nonproduction signing rehearsal passed. Release job skipped.
+  Candidate artifact `17421080027` independently checked (archive SHA-256
+  `e83f4a415857d51d735aada1d9faf7291ab5fd69ff16bbf07698a260456e17d4`,
+  155/155 payload and 205/205 evidence hashes, 41 package licence records).
+  Retain it as the known-good unsigned and unpublished reference; full audit:
+  https://github.com/shimon3/rapido/pull/56#issuecomment-7906427743.
+- SQLite 3.50.4 in official CPython remains subject to upstream fixes
+  (https://www.sqlite.org/cves.html). The exact reference artifact contains
+  sqlite3 Python modules and _sqlite3.pyd/sqlite3.dll in desktop payload only.
+  Reviewed official yt-dlp 2026.8.19 wheel
+  (https://pypi.org/project/yt-dlp/2026.8.19/; SHA-256
+  `1d57897e94c6665a0a6f9bc54b34e584284e32c034ffab3a7df25d8f7b24eedf`).
+  Its sqlite3 import is optional (handles ImportError); direct downloads and
+  Netscape-format text cookies do not require browser SQLite-cookie import.
+  Rapido does not request cookiesfrombrowser, and the new options explicitly
+  set it to None. This is a reduction of avoidable bundled attack surface,
+  not a claim that prior reported SQLite defects were exploitable in Rapido.
+- Targeted changes: exclude sqlite3/_sqlite3 from both PyInstaller builds;
+  fail closed if SQLite module roots or standalone/embedded SQLite native
+  basenames (including ABI-tagged files) remain; also inventory native files
+  embedded as data. Keep existing pytest and all licence/advisory/runtime
+  gates, 41 package-version pins, and build-time SQLite identity check.
+  Frozen desktop self-test requires yt-dlp's optional SQLite dependency
+  unavailable. Source notices remain because they describe the reviewed
+  official build interpreter. No new browser-cookie import functionality.
+- Local standard-library tests: 14 passed, including negative payload/embedded
+  native guards and workflow release policy. A subprocess using the verified
+  official yt-dlp wheel with SQLite imports blocked downloaded synthetic
+  public media and text-cookie-protected media from localhost; expected
+  bytes matched. The new gates directly rejected the prior candidate's
+  real SQLite module and native file evidence. Compileall passed. The
+  engine cookie-option/desktop self-test changes require full Windows CI.
+- SQLite packaging correction attempt 1 of 3; do not retry a failure blindly
+  or remove/relax the exclusion guard to obtain an artifact. Confirm the
+  actual new payload is SQLite-free before claiming this mitigation.
+- No merge, release, tag, main modification, production signing, or
+  owner-machine execution. Manual Windows/Chromium checks, trust model,
+  final legal review and publication decisions remain separate gates.
