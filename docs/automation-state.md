@@ -1,6 +1,6 @@
 # Rapido 1.3.0-beta.2 automation state
 
-Last updated: 2026-10-27
+Last updated: 2026-12-21
 
 ## Identity
 
@@ -113,3 +113,35 @@ Last updated: 2026-10-27
 Review the exact-candidate evidence, execute the Windows 10/11 and Chromium
 manual gates on authorized disposable machines, and do not publish or sign
 without explicit owner approval.
+
+
+## 2026-12-21 — Dependency gate diagnostic checkpoint
+
+- Pre-change remote head: `105dd961df203e52bbbf1b3e10f1cd16cee1316d`.
+- Latest Windows run: `50736891023` (failure), on the exact head above.
+  Regression tests, PyInstaller, native host, browser development bundles and
+  collection of license evidence succeeded. The advisory gate verified 41/41
+  PyPI responses but returned `passed=False`. It then stopped before the
+  executable self-test, installer, Firefox test, portable ZIP and artifact.
+- The run and the repeated issue #37 reports do not name the blocking package
+  or whether the reason is an active advisory or a release/file withdrawal.
+  The current gate writes full JSON only into the runner workspace and prints
+  no per-package reason before the failed job cleans up. Do not infer a
+  particular vulnerable package from this evidence.
+- Dependabot PR #55 proposes ten package updates; its Windows run
+  `47749668303` failed earlier at license evidence, so it does not establish
+  a validated fix. Do not merge it as a speculative correction.
+- This commit adds bounded failure diagnostics for validated package names,
+  installed versions, pin mismatches, advisory identifiers, withdrawals and
+  verification failures; it does not alter the pass/fail logic, constraints,
+  release policy or signing policy.
+- Five isolated standard-library unittest regressions passed, covering active
+  advisories, yanks, pin drift, unverified metadata, bounded/sanitized
+  diagnostics and preservation of the failing exit and JSON evidence;
+  compileall passed. Full Windows validation remains delegated to CI.
+- Retry accounting: no new dependency-version correction attempted. One
+  diagnostic-only commit to expose the confirmed failing gate; review the
+  resulting CI evidence before any targeted change. Do not rerun blindly or
+  exceed three failed correction attempts for the same confirmed root cause.
+- Work remains on the existing dedicated automation branch and PR #38;
+  no main change, tag, release, production signing or owner-machine execution.
