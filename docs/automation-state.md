@@ -405,3 +405,27 @@ without explicit owner approval.
 - Await exact CI result, including existing disposable-signer verification
   and real unsigned build report. Retain prior known-good artifact. No
   deployment, merge, tag, publish, production signing or owner execution.
+
+
+## 2026-12-21 — Existing artifact-order regression (new cause, attempt 1)
+
+- Verified authorized head `0bbe8c583562fbde9afac91cd6dbfa24d6ce82d3`, base
+  `105dd961df203e52bbbf1b3e10f1cd16cee1316d`, run `50773760093`.
+  Read-only VM validator regression fixtures succeeded: 11/11 cases passed,
+  including correct rejection codes and both report formats. PowerShell
+  parser test also passed. General regression: 452 passed, 6 skipped,
+  1 warning, 327 subtests; one confirmed failing static assertion in
+  tests/test_release_signing_scripts.py::test_workflow_runs_rehearsal_after_installer_and_uploads_only_its_report.
+- Cause: existing policy tests inspect the FIRST upload-artifact invocation
+  and require the original distributable upload with signing-rehearsal.json.
+  New separate VM report upload preceded it; no failure of actual signing
+  or of the validator. Move only the VM report upload step after the existing
+  distribution upload. Keep original regression assertion, artifact path,
+  exact production publication gate and all checks unchanged.
+- Local 7 existing signing policy tests (including exact failing assertion)
+  plus 7 VM/release policy tests passed; YAML parsed and two upload scopes
+  independently checked. New distinct cause, correction attempt 1 of 3.
+  Earlier helper alias and harness-exit causes each resolved.
+- No change to candidate binaries, no production signing/merge/publication,
+  no execution on owner PC. Full signed rehearsal and the real unsigned
+  candidate report generation still need the new Windows run.

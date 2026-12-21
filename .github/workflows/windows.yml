@@ -406,14 +406,6 @@ jobs:
           if (-not (Test-Path -LiteralPath (Join-Path $run.FullName 'report.html') -PathType Leaf)) { throw 'Missing HTML report' }
           exit 0
 
-      - name: Upload CI-only VM preflight reports
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
-        with:
-          name: UNPUBLISHED-Rapido-VM-preflight-${{ steps.ver.outputs.version }}
-          path: ${{ runner.temp }}/rapido-vm-preflight/
-          if-no-files-found: error
-          retention-days: 14
-
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: UNPUBLISHED-Rapido-${{ steps.ver.outputs.version }}-windows
@@ -424,6 +416,14 @@ jobs:
             dist/signing-rehearsal.json
             dist/SHA256SUMS.txt
             dist/ci-artifact-provenance.json
+          retention-days: 14
+
+      - name: Upload CI-only VM preflight reports
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: UNPUBLISHED-Rapido-VM-preflight-${{ steps.ver.outputs.version }}
+          path: ${{ runner.temp }}/rapido-vm-preflight/
+          if-no-files-found: error
           retention-days: 14
 
   automation-report:
