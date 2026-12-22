@@ -89,7 +89,9 @@ Every release candidate must ship `THIRD-PARTY-NOTICES.md` plus the generated
 
 - all pinned distributions are represented;
 - original license and notice texts are present;
-- pystray LGPLv3 source/replacement information matches the shipped files;
+- pystray LGPLv3 source/replacement information matches the shipped files if
+  present in a legacy candidate; for the native Windows tray candidate verify
+  the explicit build-inventory and payload absence gates instead;
 - certifi MPL-2.0 source information and full license text match the shipped
   files;
 - the proxy_tools MIT/BSD metadata discrepancy remains visible with the exact

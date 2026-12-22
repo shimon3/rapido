@@ -391,7 +391,9 @@ def main():
     if any("source-notice-identity-unverified" in p["problems"] for p in report["packages"]):
         raise SystemExit("LGPL/MPL source notices unverified: compare the installed version with upstream before building")
     shipped = {re.sub(r"[-_.]+", "-", p["name"]).lower(): p for p in report["packages"]}
-    for name in ("pystray", "certifi"):
+    # certifi remains mandatory. Preserve the LGPL source check for any legacy
+    # environment containing pystray; Windows CI explicitly forbids it.
+    for name in ("certifi",) + (("pystray",) if "pystray" in shipped else ()):
         if not shipped.get(name, {}).get("source_notice", {}).get("shipped_source_files"):
             raise SystemExit(f"{name} source files not shipped: refusing an LGPL/MPL bundle without source")
     if "bootloader_exception_text" not in shipped.get("pyinstaller", {}):

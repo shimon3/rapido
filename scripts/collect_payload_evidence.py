@@ -181,10 +181,13 @@ def main():
     parser.add_argument('--forbid-module', action='append', default=[])
     parser.add_argument('--forbid-native', action='append', default=[],
                         help='Reject native file basenames by case-insensitive stem (before ABI suffix)')
+    parser.add_argument('--forbid-tray-dependencies', action='store_true')
     args = parser.parse_args()
     report = collect(args.bundle)
     reject_forbidden_modules(report, args.forbid_module)
     reject_forbidden_native(report, args.forbid_native)
+    if args.forbid_tray_dependencies:
+        reject_removed_tray_payload(report)
     target = args.bundle / 'third-party/payload.json'
     # Existing output would hide a stale or duplicated build step.
     with target.open('x', encoding='utf-8') as stream:
@@ -214,6 +217,25 @@ def reject_forbidden_native(report, stems):
             forbidden.add(item['path'])
     if forbidden:
         raise ValueError('Forbidden native payload files: ' + ', '.join(sorted(forbidden)))
+
+
+def reject_removed_tray_payload(report):
+    """Reject the retired distributions, modules and native image decoders."""
+    removed = {"pillow", "pystray", "six"}
+    distributions = {re.sub(r"[-_.]+", "-", p["name"]).lower()
+                     for p in report["distributions"]}
+    if distributions & removed:
+        raise ValueError("Retired tray distributions in evidence: " + ", ".join(sorted(distributions & removed)))
+    reject_forbidden_modules(report, ["PIL", "pystray", "six"])
+    reject_forbidden_native(report, ["_avif", "_imaging", "_imagingcms", "_imagingft",
+                                     "_imagingmath", "_imagingmorph", "_imagingtk", "_webp"])
+    files = list(report["files"])
+    for archive in report["archives"]:
+        files.extend(archive.get("embedded_native", []))
+    for item in files:
+        parts = {p.casefold() for p in PurePosixPath(safe_relative(item["path"])).parts}
+        if parts & {"pil", "pillow.libs", "pystray", "pystray.libs", "six.py", "six.pyc"}:
+            raise ValueError("Retired tray payload file: " + item["path"])
 
 
 if __name__ == '__main__':

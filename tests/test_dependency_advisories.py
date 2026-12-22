@@ -100,4 +100,9 @@ def test_reviewed_constraints_cover_the_saved_windows_inventory_names():
     # after a pin update. CI checks exact versions against the freshly collected
     # candidate inventory before querying PyPI.
     from scripts.check_dependency_advisories import inventory_packages
-    assert inventory_packages(inventory).keys() == pins.keys()
+    historical = inventory_packages(inventory)
+    # Only the explicit retired Windows tray packages may disappear. Do not
+    # modify the historical snapshot or allow arbitrary missing pins.
+    retired = {"pillow", "pystray", "six"}
+    assert retired <= historical.keys()
+    assert historical.keys() - retired == pins.keys()

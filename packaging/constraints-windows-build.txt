@@ -21,7 +21,6 @@ iniconfig==2.3.1
 opentelemetry-api==1.45.2
 packaging==26.3
 pefile==2024.8.26
-pillow==13.0.0
 pip==26.2.1
 pluggy==1.6.0
 proxy_tools==0.1.0
@@ -31,13 +30,11 @@ pydantic_core==2.50.1
 Pygments==2.21.0
 pyinstaller==6.22.3
 pyinstaller-hooks-contrib==2026.8
-pystray==0.19.5
 pytest==9.1.1
 pythonnet==3.2.1
 pywebview==6.2.1
 pywin32-ctypes==0.2.3
 setuptools==84.1.0
-six==1.17.0
 starlette==1.8.0
 typing-inspection==0.4.4
 typing_extensions==4.16.0

@@ -861,23 +861,48 @@ async def extension_help():
 # ---------- lancement ----------
 def run_tray(on_open, on_quit):
     """Icone dans la zone de notification (a cote de l'horloge)."""
+    def schedule(callback):
+        loop = manager.loop
+        if loop is not None and not loop.is_closed():
+            loop.call_soon_threadsafe(callback)
+
+    def pause_all(*_):
+        def pause():
+            asyncio.create_task(bulk("pause", IdsRequest(all=True)))
+        schedule(pause)
+
+    def resume_all(*_):
+        schedule(lambda: [manager.resume(d.id) for d in list(manager.downloads.values())
+                          if d.status in ("paused", "error")])
+
+    def toggle_clip(*_):
+        def toggle():
+            manager.settings["monitor_clipboard"] = not manager.settings.get("monitor_clipboard")
+            manager.save_settings()
+        schedule(toggle)
+
+    def checked(*_):
+        return bool(manager.settings.get("monitor_clipboard"))
+
+    if IS_WINDOWS:
+        from windows_tray import NativeTray, TrayActions
+        icon_path = BASE / "rapido.ico" if FROZEN else BASE / "packaging" / "rapido.ico"
+        try:
+            return NativeTray(icon_path, TrayActions(on_open, resume_all, pause_all,
+                                                     toggle_clip, checked, on_quit)).start()
+        except Exception:
+            # No invisible background-only application if the Windows shell is unavailable.
+            import logging
+            logging.getLogger(__name__).exception("Windows tray startup failed")
+            return None
+
+    # Optional legacy developer mode on non-Windows; never imported by the Windows
+    # tray path, installed in the Windows build or included in its payload.
     try:
         import pystray
         from PIL import Image
     except ImportError:
         return None
-
-    def pause_all(*_):
-        import asyncio
-        asyncio.run_coroutine_threadsafe(bulk("pause", IdsRequest(all=True)), manager.loop)
-
-    def resume_all(*_):
-        manager.loop.call_soon_threadsafe(lambda: [manager.resume(d.id) for d in list(manager.downloads.values())
-                                                   if d.status in ("paused", "error")])
-
-    def toggle_clip(icon, item):
-        manager.settings["monitor_clipboard"] = not manager.settings.get("monitor_clipboard")
-        manager.save_settings()
 
     def quit_app(icon, *_):
         icon.stop()
@@ -889,8 +914,7 @@ def run_tray(on_open, on_quit):
             pystray.MenuItem("Ouvrir Rapido", lambda *_: on_open(), default=True),
             pystray.MenuItem("Tout reprendre", resume_all),
             pystray.MenuItem("Tout mettre en pause", pause_all),
-            pystray.MenuItem("Surveiller le presse-papiers", toggle_clip,
-                             checked=lambda i: bool(manager.settings.get("monitor_clipboard"))),
+            pystray.MenuItem("Surveiller le presse-papiers", toggle_clip, checked=checked),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Quitter Rapido", quit_app),
         ),

@@ -25,11 +25,13 @@ Every official Windows build includes a `third-party` directory next to
 
 ### pystray 0.19.5 — LGPLv3
 
-Rapido uses the unmodified `pystray` Python package for its notification-area
-icon. The distributed evidence includes `COPYING`, `COPYING.LGPL`, and
+Legacy Windows builds and the optional non-Windows developer tray use the
+unmodified `pystray` package. The experimental native Windows tray build
+forbids this package, Pillow and their retired six dependency in its build
+environment and payload. For builds that include pystray, the evidence includes `COPYING`, `COPYING.LGPL`, and
 `SOURCE.md`. `SOURCE.md` identifies the exact wheel and upstream commit,
 records the reviewed source-file hashes, and explains how to rebuild Rapido
-with a modified copy. The 13 verified source files are shipped in
+with a modified copy. For those builds the 13 verified source files are shipped in
 `third-party/source/pystray-0.19.5/`.
 
 ### certifi 2026.10.19 — MPL-2.0
@@ -61,8 +63,8 @@ of the human legal review.
 
 ## Other material
 
-The evidence bundle also preserves notices for CPython, Pillow and its native
-libraries, cffi/libffi, pydantic-core's Rust crates, pywebview's interop
+The evidence bundle preserves notices for installed and bundled components,
+including CPython (and Pillow/native libraries in legacy builds), cffi/libffi, pydantic-core's Rust crates, pywebview's interop
 assemblies, the WebView2 SDK, pythonnet (`Python.Runtime.dll`), yt-dlp, and the
 remaining installed Python distributions.
 
