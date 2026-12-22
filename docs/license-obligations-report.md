@@ -1,6 +1,6 @@
 # Licence obligations report — Rapido 1.3.0-beta.2 for Windows
 
-Status date: 2026-10-27. Scope: the Windows installer and portable ZIP built by
+Status date: 2026-12-21 (CPython 3.14.11 migration validated; SQLite payload exclusion pending fresh CI). Scope: the Windows installer and portable ZIP built by
 `.github/workflows/windows.yml` from the pinned environment in
 `packaging/constraints-windows-build.txt`.
 
@@ -21,12 +21,14 @@ and does not declare Rapido legally compliant.
 | WebView2 SDK binaries matched to NuGet 1.0.3856.49, LICENSE and NOTICE shipped | same | binary or text hash differs |
 | Pillow, cffi/libffi, pydantic-core crates, pywebview interop DLLs: shipped binaries matched to official wheels | same | binary hash differs |
 | PyInstaller bootloader: GPL-2.0-or-later text with the Bootloader Exception shipped | same | the copied PyInstaller licence lacks the exception |
-| Bundle content inspected (modules, native libraries, archives); test frameworks forbidden | `scripts/collect_payload_evidence.py` | `pytest`/`_pytest` found in the bundle |
+| Bundle content inspected (modules, native libraries, archives); test frameworks and SQLite runtime modules/files forbidden | `scripts/collect_payload_evidence.py` | `pytest`/`_pytest` or SQLite module roots, standalone/embedded native file stems are found in the bundle |
 | PyPI advisory check for all 41 pinned distributions | `scripts/check_dependency_advisories.py` | a pinned version has an advisory or a response cannot be verified |
 
-Latest passing exact beta.2 evidence before this documentation update: run
-`40500511039`, 41 distributions collected and 41/41 advisory responses
-verified. A newer candidate run is recorded in `docs/automation-state.md`.
+Latest passing evidence before SQLite exclusion: run `50759996455`,
+439 tests passed and 41/41 advisory responses verified, on Python 3.14.11.
+The exact unsigned candidate was independently inspected. A new full run and
+artifact audit are required for the SQLite-free candidate. See
+`docs/automation-state.md`.
 
 ## 2. Obligations per component and how the bundle addresses them
 
@@ -82,17 +84,28 @@ verified. A newer candidate run is recorded in `docs/automation-state.md`.
 - **Open legal question L3**: confirm that the exception covers both the
   `--onedir` `Rapido.exe` and the `--onefile` `RapidoNativeHost.exe`.
 
-### CPython 3.13.16 and its incorporated components
+### CPython 3.14.11 and its incorporated components (candidate baseline)
 
-- PSF licence, Microsoft Distributable Code conditions, OpenSSL 3.5.9
-  (Apache-2.0), libffi, bzip2, zlib, expat, mpdecimal, HACL\*, SQLite (public
+- PSF licence, Microsoft Distributable Code conditions, OpenSSL 3.5.10
+  (Apache-2.0), libffi, bzip2, zlib/zlib-ng, zstd, expat, mpdecimal, HACL\*, SQLite (public
   domain), and xz (public domain) are covered by `Python-LICENSE.txt` and
   `third-party/python/`.
 - **Open legal question L4**: are the Microsoft redistribution terms for
   `VCRUNTIME140*.dll`, `ucrtbase.dll` and `api-ms-win-*.dll` satisfied by the
   conditions quoted in Python's licence?
-- Apache-2.0 §4(d): OpenSSL 3.x ships no NOTICE file, so there is nothing more
-  to reproduce. The reviewer should confirm this for 3.5.9.
+- The OpenSSL 3.5.10 source licence is supplied separately; the reviewer
+  should confirm any additional Apache-2.0 attribution/NOTICE obligation.
+- The build-interpreter gate checks exact Python, OpenSSL, SQLite and Expat
+  versions. SQLite 3.50.4 remains in the official CPython build environment;
+  the new packaging policy excludes SQLite modules and native files from both
+  executable payloads, rejects any matching standalone or embedded entries,
+  and requires the frozen yt-dlp dependency to report SQLite unavailable.
+  Browser-profile SQLite cookie import is not enabled in Rapido. A local
+  synthetic download test covers public media and text-cookie file handling
+  without SQLite. Verify the exact new artifact; this is not an exhaustive
+  assessment of other native libraries or vulnerabilities.
+- Historical Python 3.13.16 evidence is retained; this new candidate needs
+  fresh frozen-payload evidence before distribution.
 
 ### Pillow 13.0.0 and bundled native libraries
 
@@ -117,9 +130,12 @@ fastapi, starlette, uvicorn, httpx, httpcore, anyio, h11, idna, pydantic,
 typing extensions, click, colorama, bottle, pythonnet (`Python.Runtime.dll`),
 clr_loader, cffi, pycparser, pywin32-ctypes, and yt-dlp (Unlicense). Their
 licence files are copied by the generic collector. Attribution is satisfied by
-shipping those files. Build-only tools in the inventory (pytest, iniconfig,
-pluggy, Pygments, pefile, altgraph, setuptools, pip, packaging) are recorded,
-but the payload inspection must confirm they are absent from the bundle.
+shipping those files. The build-environment inventory alone does not establish which packages
+are shipped. An independent audit of run 50755977732 identified modules from
+packaging, Pygments and setuptools in Rapido.exe; their notices were present.
+Do not classify them as absent/build-only without reviewing actual frozen
+imports. The build explicitly prohibits pytest and _pytest; review the exact
+new payload and corresponding attribution before distribution.
 
 ### Components not bundled
 

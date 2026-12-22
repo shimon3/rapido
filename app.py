@@ -720,36 +720,32 @@ def _latest_rapido_release():
         headers={"Accept": "application/vnd.github+json", "User-Agent": "Rapido-update-check"},
     )
     with urllib.request.urlopen(request, timeout=8) as response:
-        final_url = urllib.parse.urlsplit(response.geturl())
-        if (final_url.scheme != "https" or final_url.hostname != "api.github.com"
-                or final_url.username is not None or final_url.password is not None
-                or final_url.port is not None or final_url.query or final_url.fragment
-                or final_url.path != "/repos/shimon3/rapido/releases/latest"):
+        if response.geturl() != _UPDATE_API_URL:
             raise ValueError("Origine des métadonnées de mise à jour inattendue")
         data = response.read(_UPDATE_METADATA_MAX_BYTES + 1)
     if len(data) > _UPDATE_METADATA_MAX_BYTES:
         raise ValueError("Métadonnées de mise à jour trop volumineuses")
     payload = json.loads(data)
-    if not isinstance(payload, dict) or not isinstance(payload.get("assets"), list):
-        raise ValueError("Métadonnées de mise à jour invalides")
-    tag = str(payload.get("tag_name", ""))
-    match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", tag)
+    if (not isinstance(payload, dict) or not isinstance(payload.get("assets"), list)
+            or payload.get("draft") is not False or payload.get("prerelease") is not False
+            or not isinstance(payload.get("tag_name"), str)):
+        raise ValueError("Métadonnées de mise à jour invalides ou non stables")
+    tag = payload["tag_name"]
+    # Only canonical, bounded ASCII components that our numeric version
+    # comparator also accepts. Do not coerce arbitrary JSON values to strings.
+    match = re.fullmatch(r"v?(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})", tag)
     if not match:
         raise ValueError("Version distante non reconnue")
     version = ".".join(match.groups())
     expected_name = f"Rapido-Setup-{version}.exe"
-    expected_path = f"/shimon3/rapido/releases/download/{tag}/{expected_name}"
+    expected_url = f"https://github.com/shimon3/rapido/releases/download/{tag}/{expected_name}"
     installer = None
     for asset in payload["assets"]:
-        if not isinstance(asset, dict) or asset.get("name") != expected_name:
-            continue
-        candidate = str(asset.get("browser_download_url", ""))
-        parsed = urllib.parse.urlsplit(candidate)
-        if (parsed.scheme == "https" and parsed.hostname == "github.com"
-                and parsed.username is None and parsed.password is None
-                and parsed.port is None and not parsed.query and not parsed.fragment
-                and parsed.path == expected_path):
-            installer = candidate
+        if (isinstance(asset, dict) and asset.get("name") == expected_name
+                and asset.get("state") == "uploaded"
+                and type(asset.get("size")) is int and asset["size"] > 0
+                and asset.get("browser_download_url") == expected_url):
+            installer = expected_url
             break
     release_url = f"https://github.com/shimon3/rapido/releases/tag/{tag}"
     return version, installer or release_url

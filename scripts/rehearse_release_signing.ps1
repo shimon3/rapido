@@ -116,6 +116,19 @@ try {
     -ExpectedCertificateSha256 $pin -ExpectedSubject $signer.Subject | Out-Host
   $cases.Add([pscustomobject]@{ case = 'identical download'; expected = 'accepted'; passed = ($LASTEXITCODE -eq 0); reasons = @() })
   if ($LASTEXITCODE -ne 0) { throw 'An identical copy of the approved candidate was rejected' }
+  # Exercise the new wrapper's signed-preflight path using the same disposable
+  # certificate and approved manifest. No new production signing or trust change.
+  $validator = Join-Path $PSScriptRoot 'Test-Rapido.ps1'
+  $reportRoot = (New-Item -ItemType Directory -Path (Join-Path $work 'validator-reports')).FullName
+  & powershell.exe -NoProfile -NonInteractive -File $validator -CandidateDir $copy -Version $AppVersion `
+    -ExpectedSetupSha256 (Get-RapidoFileSha256 $setup) -ExpectedPortableSha256 (Get-RapidoFileSha256 $zip) `
+    -OutputDir $reportRoot -ApprovedManifest $approved -ExpectedCertificateSha256 $pin -AuthorizedTestMachine | Out-Host
+  if ($LASTEXITCODE -ne 0) { throw 'Signed preflight wrapper rejected the disposable approved candidate' }
+  $validatorRun = Get-ChildItem -LiteralPath $reportRoot -Directory | Select-Object -First 1
+  $validatorReport = Get-Content -LiteralPath (Join-Path $validatorRun.FullName 'report.json') -Raw | ConvertFrom-Json
+  if ($validatorReport.result -ne 'SIGNED_PREFLIGHT_PASSED' -or $validatorReport.release_eligible -ne $false -or
+      $validatorReport.signed_verification.candidate_matches_approved -ne $true) { throw 'Incorrect signed preflight report' }
+  Write-Host 'Signed VM validator integration passed with disposable signer only.'
   $modified = Join-Path $work 'modified'
   New-Item -ItemType Directory -Path $modified | Out-Null
   Copy-Item -LiteralPath $setup -Destination $modified

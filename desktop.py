@@ -785,7 +785,9 @@ def run_selftest(main_win, open_popup, result: dict, main_timeline: dict | None 
             and Path(d["path"]).stat().st_size == d.get("size")
 
         import yt_dlp
+        from yt_dlp.dependencies import sqlite3 as ytdlp_sqlite
         result["yt_dlp"] = yt_dlp.version.__version__
+        result["ytdlp_sqlite_absent"] = ytdlp_sqlite is None
 
         mark("popup")
         popup = open_popup(f"/w?view=progress&id={dl['id']}", 520, 360)
@@ -885,6 +887,7 @@ def run_selftest(main_win, open_popup, result: dict, main_timeline: dict | None 
             and result["popup_loaded"] and result["popup_token"] and result["popup_resized"]
             and result["settings_desktop"] and result["csp"] and result["guard_ok"]
             and result["dpapi_ok"] and result["motw_ok"] and result["ytdlp_process"]
+            and (not getattr(sys, "frozen", False) or result["ytdlp_sqlite_absent"])
             and result["webview_auth"] and result["unauthenticated_api"]
             and result["native_pipe"] and result["native_capture"] and result["native_handoff"]
             and result["main_confirmations"].get("ok") and result["popup_confirmations"].get("ok")

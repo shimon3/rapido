@@ -148,25 +148,37 @@ class LicenseEvidenceTests(unittest.TestCase):
     def test_python_incorporated_notices_require_reviewed_version_and_texts(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            with patch.object(evidence.platform, "python_version", return_value="3.13.16"):
+            with patch.object(evidence.platform, "python_version", return_value="3.14.11"):
                 report = collect(root / "accepted", distributions=[], python_license=root / "missing")
             notices = report["python"]["incorporated_notices"]
             self.assertTrue(notices["collected"])
             self.assertFalse(notices["complete_legal_review"])
             names = {f["path"].rsplit("/", 1)[1]: f for f in notices["files"]}
-            self.assertEqual(set(names), {"NOTICE.md", "license.rst", "HACL-LICENSE.txt"})
-            self.assertIn(b"cbc944f4bc59639a444dd971c737788ba2283a91",
+            self.assertEqual(set(names), {"NOTICE.md", "license.rst", "HACL-LICENSE.txt",
+                                         "ZLIB-NG-LICENSE.md", "ZSTD-LICENSE.txt", "OPENSSL-LICENSE.txt"})
+            self.assertIn(b"28de0e370c679378fe11ef1de8aecc6df1329e99",
                           (root / "accepted" / names["NOTICE.md"]["path"]).read_bytes())
-            with patch.object(evidence.platform, "python_version", return_value="3.13.17"):
+            with patch.object(evidence.platform, "python_version", return_value="3.13.16"):
                 other = collect(root / "other", distributions=[], python_license=root / "missing")
             self.assertEqual(other["python"]["incorporated_notices"]["problem"],
                              "python-incorporated-notices-unreviewed-version")
             self.assertFalse((root / "other/python").exists())
-            with patch.object(evidence.platform, "python_version", return_value="3.13.16"), \
+            with patch.object(evidence.platform, "python_version", return_value="3.14.11"), \
                  patch.dict(evidence.PYTHON_NOTICE_TEXTS, {"license.rst": "0" * 64}):
                 bad = collect(root / "bad", distributions=[], python_license=root / "missing")
             self.assertFalse(bad["python"]["incorporated_notices"]["collected"])
             self.assertFalse((root / "bad/python").exists())
+
+    def test_native_wheel_identity_is_explicitly_for_standard_cp314_x64(self):
+        for name, version, count in (("pillow", "13.0.0", 8),
+                                     ("cffi", "2.1.1", 1),
+                                     ("pydantic-core", "2.50.1", 1)):
+            reviewed = evidence.SOURCE_NOTICES[(name, version)]
+            self.assertTrue(reviewed["binary"])
+            self.assertEqual(len(reviewed["files"]), count)
+            for filename, digest in reviewed["files"].items():
+                self.assertTrue(filename.endswith(".cp314-win_amd64.pyd"))
+                self.assertRegex(digest, r"^[0-9a-f]{64}$")
 
     def test_reviewed_source_notice_texts_are_present_and_reference_exact_upstream(self):
         base = Path(evidence.__file__).resolve().parents[1] / "packaging/licenses"
@@ -177,7 +189,7 @@ class LicenseEvidenceTests(unittest.TestCase):
         self.assertEqual(referenced, stored)
         expected = {"pystray": ("SOURCE.md", b"1907f8681d6d421517c63d94f425f9cdd74d0034"),
                     "certifi": ("SOURCE.md", b"662df63d7906df66f1f07c0751a3dfe9da14d914"),
-                    "pillow": ("NOTICE.md", b"9dda0788a9932776a75d8bcc020076edc308ce2508b51f6739a45e3158b3fc42"),
+                    "pillow": ("NOTICE.md", b"f7cbb7a64e7ec664775195e4f81923bc8a93d9451b963f844e59118f63147a7a"),
                     "pydantic-core": ("NOTICE.md", b"ac24753c2ed315f8dc22d6470fa868970e3705a0888d879704e872d53f21452d"),
                     "cffi": ("NOTICE.md", b"fd33e7700f0ebafe6f30bd5053f13327221b77a2"),
                     "pywebview": ("WEBBROWSERINTEROP.md", b"2fc63cd6a92b8630c14f6d4dd73f9691591f8eea")}

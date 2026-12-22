@@ -40,10 +40,14 @@ class StaleCookieFileTests(unittest.TestCase):
                              page_url="https://video.example/watch",
                              headers={"Cookie": "sid=secret"}, yt_cookies=True)
         with manager._ydl_opts(dl) as opts:
+            self.assertIsNone(opts["cookiesfrombrowser"])
             path = Path(opts["cookiefile"])
             self.assertTrue(path.exists())
             self.assertRegex(path.name, r"^ck-[a-z0-9_]{8}\.txt$")
         self.assertFalse(path.exists())
+        with manager._ydl_opts(dl, with_cookies=False) as opts:
+            self.assertIsNone(opts["cookiesfrombrowser"])
+            self.assertNotIn("cookiefile", opts)
 
 
 if __name__ == "__main__":

@@ -57,14 +57,15 @@ jobs:
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
-          # Reviewed Windows baseline; 3.12 resolves to the old 3.12.10 binaries.
-          python-version: "3.13.16"
+          # Reviewed CPython Windows x64 baseline and native notices.
+          python-version: "3.14.11"
+          architecture: x64
           cache: pip
           cache-dependency-path: |
             requirements.txt
             packaging/constraints-windows-build.txt
 
-      - name: Verify reviewed Python and OpenSSL build baseline
+      - name: Verify reviewed Python and native runtime build baseline
         run: python scripts/check_build_runtime.py
 
       - name: Install dependencies
@@ -80,6 +81,11 @@ jobs:
         timeout-minutes: 3
         shell: powershell
         run: .\scripts\test_windows_signature.ps1
+
+      - name: Read-only VM validator regression fixtures
+        timeout-minutes: 4
+        shell: powershell
+        run: .\scripts\test_rapido_validator.ps1
 
       - name: Regression tests (security + engine)
         env:
@@ -121,12 +127,15 @@ jobs:
           --hidden-import pystray._win32
           --hidden-import ytworker
           --exclude-module pytest --exclude-module _pytest
+          --exclude-module sqlite3 --exclude-module _sqlite3
           desktop.py
 
       - name: Build native messaging host (console)
         run: >
           pyinstaller --noconfirm --clean --onefile --console
-          --name RapidoNativeHost native_host.py
+          --name RapidoNativeHost
+          --exclude-module sqlite3 --exclude-module _sqlite3
+          native_host.py
 
       - name: Build Edge and Firefox development extension folders
         run: |
@@ -149,7 +158,11 @@ jobs:
         run: python scripts/check_dependency_advisories.py --inventory dist/Rapido/third-party/inventory.json --constraints packaging/constraints-windows-build.txt --output dist/Rapido/third-party/advisories.json
 
       - name: Inspect bundled modules and native library evidence
-        run: python scripts/collect_payload_evidence.py --bundle dist/Rapido --forbid-module pytest --forbid-module _pytest
+        run: >
+          python scripts/collect_payload_evidence.py --bundle dist/Rapido
+          --forbid-module pytest --forbid-module _pytest
+          --forbid-module sqlite3 --forbid-module _sqlite3
+          --forbid-native sqlite3 --forbid-native _sqlite3 --forbid-native libsqlite3
 
       - name: Self-test (real window, engine, yt-dlp)
         timeout-minutes: 4
@@ -374,6 +387,25 @@ jobs:
           '```' | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
           $lines | ForEach-Object { Write-Host $_ }
 
+      - name: Verify VM report generation on the actual unsigned candidate
+        timeout-minutes: 3
+        shell: powershell
+        run: |
+          $version = "${{ steps.ver.outputs.version }}"
+          $candidate = (Get-Item -LiteralPath dist).FullName
+          $setupHash = (Get-FileHash -LiteralPath (Join-Path $candidate "Rapido-Setup-$version.exe")).Hash
+          $portableHash = (Get-FileHash -LiteralPath (Join-Path $candidate "Rapido-$version-portable.zip")).Hash
+          $out = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'rapido-vm-preflight')
+          # Same-run hashes here exercise the report path, not independent download trust.
+          & powershell.exe -NoProfile -NonInteractive -File .\scripts\Test-Rapido.ps1 -CandidateDir $candidate -Version $version `
+            -ExpectedSetupSha256 $setupHash -ExpectedPortableSha256 $portableHash -OutputDir $out.FullName -AuthorizedTestMachine
+          if ($LASTEXITCODE -ne 3) { throw "Expected signer verification pending (3), got $LASTEXITCODE" }
+          $run = Get-ChildItem -LiteralPath $out.FullName -Directory | Select-Object -First 1
+          $report = Get-Content -LiteralPath (Join-Path $run.FullName 'report.json') -Raw | ConvertFrom-Json
+          if ($report.result -ne 'SIGNER_VERIFICATION_PENDING' -or $report.release_eligible -ne $false -or $report.candidate_executed_by_validator -ne $false -or $report.installer_signature_observation -ne 'NotSigned' -or @($report.candidate_files | Where-Object { -not $_.matches }).Count -ne 0) { throw 'Unexpected candidate report' }
+          if (-not (Test-Path -LiteralPath (Join-Path $run.FullName 'report.html') -PathType Leaf)) { throw 'Missing HTML report' }
+          exit 0
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: UNPUBLISHED-Rapido-${{ steps.ver.outputs.version }}-windows
@@ -384,6 +416,14 @@ jobs:
             dist/signing-rehearsal.json
             dist/SHA256SUMS.txt
             dist/ci-artifact-provenance.json
+          retention-days: 14
+
+      - name: Upload CI-only VM preflight reports
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: UNPUBLISHED-Rapido-VM-preflight-${{ steps.ver.outputs.version }}
+          path: ${{ runner.temp }}/rapido-vm-preflight/
+          if-no-files-found: error
           retention-days: 14
 
   automation-report:

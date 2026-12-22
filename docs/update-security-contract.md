@@ -12,9 +12,14 @@ an update.
   redirected-to-foreign/path/query response is rejected.
 - The response body is bounded to 2 MiB and must be a JSON object with an asset
   list before version fields are used.
-- The tag must be a final numeric version.
-- A direct installer is offered only when its name exactly matches the tag and
-  its HTTPS URL is the exact official GitHub release-download path.
+- The release must explicitly be neither draft nor prerelease. Missing or
+  contradictory flags fail closed. The tag must be a canonical, bounded final
+  numeric version with ASCII digits, comparable by Rapido's existing version
+  logic.
+- A direct installer is offered only when its name exactly matches the tag,
+  GitHub reports an uploaded asset of positive integer size, and its URL is
+  the literal expected HTTPS GitHub release-download URL. These metadata
+  checks are not byte verification.
 - A missing, mismatched, redirected-in-metadata, or foreign installer URL falls
   back to the human-readable official release page.
 - No background installer execution, privilege prompt, tag creation, release,

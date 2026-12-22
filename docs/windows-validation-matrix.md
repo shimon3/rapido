@@ -5,11 +5,12 @@ Nothing in this file has been executed on the owner's computers or virtual
 machines. GitHub Actions runs on **Windows Server 2025**. Its results are
 regression evidence, **not** a Windows 10 or Windows 11 validation.
 
-## Actual beta.2 execution status — 2026-10-27
+## Actual beta.2 execution status — 2026-12-22
 
 | Environment | Exact candidate | Result |
 | --- | --- | --- |
 | GitHub Actions Windows Server 2025 | commit `98e7921`, run `40503343084` | Passed: 431 tests, 6 skipped, 271 subtests; build, real-window self-test, installer lifecycle, installed/portable coexistence, Firefox 157.0.1 handoff, licence and advisory gates |
+| GitHub Actions Windows Server 2025 (PR #56) | commit `51dea89`, run [50774408597](https://github.com/shimon3/rapido/actions/runs/50774408597) | Passed on 2026-12-21: 453 tests, 6 skipped, 2 warnings, 327 subtests; 11 VM preflight fixture cases, actual unsigned preflight reports, 41/41 PyPI checks, packaged build, Firefox and lifecycle tests. Unsigned, unpublished; not W10/W11 acceptance. |
 | Windows 10 Pro 22H2 | No | Pending on an authorized clean VM; earlier beta.1 evidence is historical and does not validate beta.2 |
 | Windows 11 Pro current GA | No | Pending on an authorized clean VM; earlier beta.1 evidence is historical and does not validate beta.2 |
 | Chrome Stable on W10/W11 | No | Static contract/build/registration covered by CI; real browser UX and handoff pending |

@@ -1369,7 +1369,8 @@ class Manager:
         opts = {
             "quiet": True, "no_warnings": True, "noprogress": True,
             "noplaylist": True, "http_headers": headers,
-            "socket_timeout": 30,
+            # Browser-profile database import is intentionally unsupported in the beta.
+            "cookiesfrombrowser": None, "socket_timeout": 30,
         }
         ff = self.ffmpeg()
         if ff:

@@ -152,7 +152,7 @@ def collect(bundle, *, distributions=None, archive_factory=None):
                     archives.append({'path': executable + '!/' + name, 'format': 'stdlib-zip',
                         'modules': [module_entry(m) for n in sorted(standard_library.namelist())
                                     if (m := module_name(safe_relative(n)))], 'embedded_native': []})
-            elif typecode == 'b':
+            elif typecode == 'b' or (typecode == 'x' and PurePosixPath(name).suffix.lower() in NATIVE_SUFFIXES):
                 # Read bytes only: do not load DLLs or unmarshal module code.
                 if size > 128 * 1024 * 1024:
                     raise ValueError('Unexpected embedded native size')
@@ -179,9 +179,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundle', type=Path, required=True)
     parser.add_argument('--forbid-module', action='append', default=[])
+    parser.add_argument('--forbid-native', action='append', default=[],
+                        help='Reject native file basenames by case-insensitive stem (before ABI suffix)')
     args = parser.parse_args()
     report = collect(args.bundle)
     reject_forbidden_modules(report, args.forbid_module)
+    reject_forbidden_native(report, args.forbid_native)
     target = args.bundle / 'third-party/payload.json'
     # Existing output would hide a stale or duplicated build step.
     with target.open('x', encoding='utf-8') as stream:
@@ -195,6 +198,22 @@ def reject_forbidden_modules(report, roots):
                         if any(m['name'] == root or m['name'].startswith(root + '.') for root in roots)})
     if forbidden:
         raise ValueError('Forbidden build/test modules in payload: ' + ', '.join(forbidden))
+
+
+
+def reject_forbidden_native(report, stems):
+    """Reject matching standalone/embedded native files, including ABI-tagged .pyd."""
+    roots = {stem.casefold() for stem in stems}
+    items = list(report['files'])
+    for archive in report['archives']:
+        items.extend(archive.get('embedded_native', []))
+    forbidden = set()
+    for item in items:
+        name = PurePosixPath(safe_relative(item['path'])).name.casefold()
+        if PurePosixPath(name).suffix in NATIVE_SUFFIXES and name.split('.', 1)[0] in roots:
+            forbidden.add(item['path'])
+    if forbidden:
+        raise ValueError('Forbidden native payload files: ' + ', '.join(sorted(forbidden)))
 
 
 if __name__ == '__main__':

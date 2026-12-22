@@ -138,6 +138,39 @@ def audit(inventory, pins, *, fetch=fetch_metadata):
                             'Exact versions are checked; this is not hash-locked installation or byte reproducibility.']}
 
 
+
+def blocker_lines(report):
+    """Produce bounded, CI-safe diagnostics without changing the gate decision."""
+    lines = []
+    for issue in report['pin_problems']:
+        lines.append(f"Blocked pin: {issue['name']}: {issue['problem']}")
+    for package in sorted(report['packages'], key=lambda p: canonical(p['name'])):
+        reasons = []
+        if package['status'] != 'queried':
+            reasons.append(f"unverified registry response ({package.get('error_type', 'unknown')})")
+        else:
+            advisory_ids = package['active_advisory_ids']
+            if advisory_ids:
+                # Registry text is untrusted. Only emit bounded identifier tokens;
+                # never print descriptions, URLs, exception text or control characters.
+                safe_ids = [identifier for identifier in advisory_ids
+                            if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,79}', identifier)]
+                displayed = safe_ids[:10]
+                omitted = len(advisory_ids) - len(displayed)
+                detail = ', '.join(displayed)
+                if omitted:
+                    detail += (', ' if detail else '') + f'{omitted} identifier(s) omitted'
+                reasons.append(f'active advisories ({detail})')
+            if package['release_yanked']:
+                reasons.append('release yanked')
+            if package['any_release_file_yanked']:
+                reasons.append('one or more release files yanked')
+        if reasons:
+            lines.append(f"Blocked dependency: {canonical(package['name'])}=={package['version']}: "
+                         + '; '.join(reasons))
+    return lines
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inventory', type=Path, required=True)
@@ -151,6 +184,8 @@ def main():
     verified = sum(p['status'] == 'queried' for p in report['packages'])
     print(f"PyPI advisory gate: {verified}/{len(report['packages'])} responses verified; passed={report['gate_passed']}; full review remains required.")
     if not report['gate_passed']:
+        for line in blocker_lines(report):
+            print(line, flush=True)
         raise SystemExit('Dependency versions/advisory availability/withdrawals require review; build stopped')
 
 
