@@ -1,6 +1,6 @@
 # Rapido 1.3.0-beta.2 automation state
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 ## Identity
 
@@ -429,3 +429,45 @@ without explicit owner approval.
 - No change to candidate binaries, no production signing/merge/publication,
   no execution on owner PC. Full signed rehearsal and the real unsigned
   candidate report generation still need the new Windows run.
+
+## 2026-12-22 — Exact-head validation and Firefox diagnostic integration
+
+- Verified PR #56 head `51dea8982eaf5d9d28b38ab35d9097b362afb8b8`, protected beta
+  base `105dd961df203e52bbbf1b3e10f1cd16cee1316d`, and exact-head PR run
+  [50774408597](https://github.com/shimon3/rapido/actions/runs/50774408597).
+  The full Windows build succeeded: 453 passed, 6 skipped, 2 warnings and
+  327 subtests; 15 Authenticode fixture tests + 39 subtests; all 11 read-only
+  PowerShell validator regression cases passed. 41/41 current PyPI responses
+  verified and the advisory gate passed. Installer/uninstaller, installed
+  and portable coexistence, Native Messaging, real Firefox handoff, signing
+  rehearsal using disposable certificates, and actual unsigned VM preflight
+  report generation were successful. Release job skipped. The three preceding
+  validator/fixture/artifact-order failures are resolved in this CI run.
+- Artifact 17425783113 (unsigned Windows distribution) and 17426346908
+  (CI-only VM preflight) exist and are unexpired as of 2026-12-22; both expire
+  2027-01-04. That new archive has not been independently downloaded and
+  audited in this session; retain independently reviewed artifact 17424372890
+  as historical reference. Same-run preflight hashes are integration evidence,
+  not independent trust. The exact Windows 10/11 manual checks remain pending.
+- Periodic protected-base run [51030867211](https://github.com/shimon3/rapido/actions/runs/51030867211)
+  failed at the PyPI advisory gate (41/41 responses, passed=False) after
+  431 tests passed. The base does not contain PR #56's diagnostic or pin
+  fixes. This run itself does not identify a specific advisory; do not
+  infer its exact current cause or rerun blindly.
+- Comparative review confirmed PR #51's independently CI-validated Firefox
+  diagnostic (issue #52) is missing from PR #56. Bring across only the
+  exact two reviewed files from `8e9d69dde59493bfd917867352ef0e1ffddecacf`:
+  scripts/firefox_native_probe.js and tests/test_firefox_smoke_contract.py.
+  The disposable CI-only probe now records up to eight allowlisted state
+  transitions on handoff failure; the mocked browser regression explicitly
+  requires completion in Firefox to remain a failure. No timeout, retry,
+  production extension, IPC, signing, dependencies or publication gate change.
+  The original intermittent failure's cause remains unproven; #52 is open.
+- Local isolated validation: node --check passed; all 7 standard-library
+  Firefox contract tests passed (including the Node-backed probe test and
+  local HTTP fixture). Full Windows regression still requires the new PR run.
+  Diagnostic integration only, not a root-cause correction attempt for #52.
+- Update the Windows matrix with the latest verified historical CI checkpoint.
+  No merge, tag, release, production signature, base/main update, purchase,
+  or owner-machine execution. Owner decisions on #26, final signer and
+  legal review, plus exact signed W10/W11 acceptance are still pending.
