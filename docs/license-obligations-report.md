@@ -8,7 +8,22 @@ This report separates **technical controls that CI enforces** from
 **questions that need a qualified legal reviewer**. It is not a legal opinion
 and does not declare Rapido legally compliant.
 
-## 1. Technical controls enforced by every build
+## Experimental native Windows tray candidate — 2026-12-22
+
+This branch removes Pillow, pystray and their retired six dependency from the
+reviewed Windows build inventory. The legacy non-Windows developer mode is
+retained separately. The older evidence and package notices below remain
+historical and are not rewritten. The new workflow refuses a Windows build
+if any retired distribution or import root is present, excludes their module
+roots from both PyInstaller builds, and rejects them again in the actual
+payload/inventories (including Pillow native decoders). The remaining 38
+expected distribution versions must match exactly and each is still subject
+to the full advisory check. All other licence, signing and release gates
+remain required. No legal obligation is cleared until the exact new candidate
+and absence evidence are independently reviewed; pystray and Pillow
+obligations remain applicable to any older version that includes them.
+
+## 1. Technical controls enforced by the preceding build (historical)
 
 | Control | Where | Fails the build when |
 | --- | --- | --- |
@@ -30,7 +45,7 @@ The exact unsigned candidate was independently inspected. A new full run and
 artifact audit are required for the SQLite-free candidate. See
 `docs/automation-state.md`.
 
-## 2. Obligations per component and how the bundle addresses them
+## 2. Obligations per component (historical where a component is removed)
 
 ### pystray 0.19.5 — LGPL-3.0
 

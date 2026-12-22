@@ -76,6 +76,8 @@ jobs:
           python -m pip install -r requirements.txt -c packaging/constraints-windows-build.txt --build-constraint packaging/constraints-windows-build.txt pywebview pyinstaller pytest
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/check_tray_dependencies.py
 
       - name: Isolated Authenticode fixtures (no production signing)
         timeout-minutes: 3
@@ -123,11 +125,12 @@ jobs:
           --add-data "index.html;."
           --add-data "window.html;."
           --add-data "extension;extension"
+          --add-data "packaging/rapido.ico;."
           --collect-submodules uvicorn
-          --hidden-import pystray._win32
           --hidden-import ytworker
           --exclude-module pytest --exclude-module _pytest
           --exclude-module sqlite3 --exclude-module _sqlite3
+          --exclude-module PIL --exclude-module pystray --exclude-module six
           desktop.py
 
       - name: Build native messaging host (console)
@@ -135,6 +138,7 @@ jobs:
           pyinstaller --noconfirm --clean --onefile --console
           --name RapidoNativeHost
           --exclude-module sqlite3 --exclude-module _sqlite3
+          --exclude-module PIL --exclude-module pystray --exclude-module six
           native_host.py
 
       - name: Build Edge and Firefox development extension folders
@@ -163,6 +167,7 @@ jobs:
           --forbid-module pytest --forbid-module _pytest
           --forbid-module sqlite3 --forbid-module _sqlite3
           --forbid-native sqlite3 --forbid-native _sqlite3 --forbid-native libsqlite3
+          --forbid-tray-dependencies
 
       - name: Self-test (real window, engine, yt-dlp)
         timeout-minutes: 4

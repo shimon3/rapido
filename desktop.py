@@ -292,6 +292,11 @@ def main() -> int:
     def on_main_closing():
         if quitting.is_set():
             return True
+        # Never hide the only visible window if the tray could not be created.
+        if tray is None or not getattr(tray, "available", True):
+            quitting.set()
+            popup_tasks.submit(quit_all)
+            return True
         # comme les gestionnaires de telechargement classiques : on reste dans la zone de notification
         main_win.hide()
         if tray is not None and not notified.is_set():
@@ -410,6 +415,8 @@ def main() -> int:
             webbrowser.open(WEBVIEW2_URL)
             quit_all()
             return
+        if args.tray and (tray is None or not getattr(tray, "available", True)) and not args.selftest:
+            show_main()
         if args.selftest:
             run_selftest(main_win, open_popup, result, main_timeline, trace=trace)
             trace.phase("closing-windows")
@@ -788,6 +795,14 @@ def run_selftest(main_win, open_popup, result: dict, main_timeline: dict | None 
         from yt_dlp.dependencies import sqlite3 as ytdlp_sqlite
         result["yt_dlp"] = yt_dlp.version.__version__
         result["ytdlp_sqlite_absent"] = ytdlp_sqlite is None
+        from importlib.util import find_spec
+        result["windows_tray_dependencies_absent"] = all(
+            find_spec(name) is None for name in ("PIL", "pystray", "six"))
+        result["windows_tray_packaged_icon_probe"] = False
+        if getattr(sys, "frozen", False) and os.name == "nt":
+            from windows_tray import probe_packaged_icon
+            result["windows_tray_packaged_icon_probe"] = probe_packaged_icon(
+                Path(sys._MEIPASS) / "rapido.ico")
 
         mark("popup")
         popup = open_popup(f"/w?view=progress&id={dl['id']}", 520, 360)
@@ -887,7 +902,8 @@ def run_selftest(main_win, open_popup, result: dict, main_timeline: dict | None 
             and result["popup_loaded"] and result["popup_token"] and result["popup_resized"]
             and result["settings_desktop"] and result["csp"] and result["guard_ok"]
             and result["dpapi_ok"] and result["motw_ok"] and result["ytdlp_process"]
-            and (not getattr(sys, "frozen", False) or result["ytdlp_sqlite_absent"])
+            and (not getattr(sys, "frozen", False) or (result["ytdlp_sqlite_absent"]
+                 and result["windows_tray_dependencies_absent"] and result["windows_tray_packaged_icon_probe"]))
             and result["webview_auth"] and result["unauthenticated_api"]
             and result["native_pipe"] and result["native_capture"] and result["native_handoff"]
             and result["main_confirmations"].get("ok") and result["popup_confirmations"].get("ok")

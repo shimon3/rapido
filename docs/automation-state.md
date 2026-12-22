@@ -471,3 +471,45 @@ without explicit owner approval.
   No merge, tag, release, production signature, base/main update, purchase,
   or owner-machine execution. Owner decisions on #26, final signer and
   legal review, plus exact signed W10/W11 acceptance are still pending.
+
+## 2026-12-22 — Authorized isolated native Windows notification-area experiment
+
+- Parent: draft PR #56 exact head `4c26a0b3ac179d0b007dd51768d6ed5ce85c3c66`.
+  Its run [51068290910](https://github.com/shimon3/rapido/actions/runs/51068290910)
+  passed 453 regression tests, 6 skipped, 1 warning, 327 subtests and the
+  build/license-collection phases; the full advisory gate stopped on
+  Pillow 13.0.0, GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940). The reviewed upstream
+  advisory lists no patched released version as of 2026-12-22. No exception,
+  unreviewed pin or source fork is used.
+- Owner explicitly authorized a separate experiment branch, not a merge.
+  Rapido imports Pillow and pystray only for its notification-area icon in
+  app.py; the existing application ICO is reused. New standard-library
+  Win32 implementation uses a hidden top-level message window and version-4
+  Shell_NotifyIconW with a bounded asynchronous action queue, all five menu
+  commands, checked clipboard state, notification balloons, TaskbarCreated
+  re-registration and owner-thread cleanup. The desktop stays visible or
+  exits normally if the icon is unavailable; no unreachable hidden UI.
+  Legacy opt-in non-Windows developer mode retains conditional dependencies.
+  No new third-party library, privilege, network or IPC API.
+- Remove only Pillow, pystray and their retired six dependency from the
+  41-entry Windows pins (38 expected). Preserve the immutable historical
+  inventory and explicit equality test with exactly these three removals.
+  Fail on any removed installed distribution/import root, retain the exact
+  inventory/advisory gate, exclude all three in both PyInstaller commands,
+  and fail on their module roots, native decoders, or retired payload paths.
+  The legacy LGPL source verification is retained when pystray is present,
+  certifi remains mandatory, and other license and release controls remain.
+- Local Linux verification: 10 new focused tests ran (8 passed, 2 Windows-CI
+  only skipped); existing workflow policy 3/3 and payload evidence 10/10
+  passed. Python parse/compile and YAML parse checks passed. Real Win32 test
+  requires the Windows runner, and if its Explorer taskbar is unavailable
+  the actual shell registration testcase explicitly skips; test of actual
+  hidden Win32 window and the packaged icon/lifecycle use a local shell
+  fixture (not real notification presentation). Windows 10/11 GUI/menu/balloon
+  and start-minimized scenarios still require manual VM acceptance.
+- One new isolated remediation attempt for the confirmed Pillow blocker.
+  Review actual fresh exact-head run and independently audit resulting
+  artifact if successful. Never waive the advisory gate; retain issue #26,
+  legal review, final signing, exact Windows 10/11 acceptance and all
+  publication decisions. No merge, production, release, tag, owner-PC
+  execution or signing authorized.
